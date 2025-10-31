@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crysismod:depleted_uranium"
+    },
+    {
+      "item": "crysismod:tin_ingot"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "item": "crysismod:gauss_bullet"
+  }
+}

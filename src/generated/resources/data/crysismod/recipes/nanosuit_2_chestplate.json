@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crysismod:nanosuit_1_chestplate"
+    },
+    {
+      "item": "crysismod:nanosuit_kpa_chestplate"
+    },
+    {
+      "item": "crysismod:nanosuit_2b_chestplate"
+    },
+    {
+      "item": "crysismod:nanosuit_remastered_chestplate"
+    }
+  ],
+  "result": {
+    "item": "crysismod:nanosuit_2_chestplate"
+  }
+}

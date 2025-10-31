@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "$": {
+      "item": "minecraft:leather"
+    },
+    "+": {
+      "item": "minecraft:iron_nugget"
+    },
+    "^": {
+      "item": "minecraft:gunpowder"
+    }
+  },
+  "pattern": [
+    "^^^",
+    "^+^",
+    " $ "
+  ],
+  "result": {
+    "count": 4,
+    "item": "crysismod:super_thermite_arrow"
+  },
+  "show_notification": true
+}

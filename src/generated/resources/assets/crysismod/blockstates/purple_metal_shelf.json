@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=east,open=false": {
+      "model": "crysismod:block/purple_metal_shelf",
+      "y": 90
+    },
+    "facing=east,open=true": {
+      "model": "crysismod:block/purple_metal_shelf",
+      "y": 90
+    },
+    "facing=north,open=false": {
+      "model": "crysismod:block/purple_metal_shelf"
+    },
+    "facing=north,open=true": {
+      "model": "crysismod:block/purple_metal_shelf"
+    },
+    "facing=south,open=false": {
+      "model": "crysismod:block/purple_metal_shelf",
+      "y": 180
+    },
+    "facing=south,open=true": {
+      "model": "crysismod:block/purple_metal_shelf",
+      "y": 180
+    },
+    "facing=west,open=false": {
+      "model": "crysismod:block/purple_metal_shelf",
+      "y": 270
+    },
+    "facing=west,open=true": {
+      "model": "crysismod:block/purple_metal_shelf",
+      "y": 270
+    }
+  }
+}

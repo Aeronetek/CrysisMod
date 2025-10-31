@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_nano_fibers": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "crysismod:nano_fibers"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "crysismod:nanosuit_remastered_chestplate"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_nano_fibers",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "crysismod:nanosuit_remastered_chestplate"
+    ]
+  },
+  "sends_telemetry_event": false
+}

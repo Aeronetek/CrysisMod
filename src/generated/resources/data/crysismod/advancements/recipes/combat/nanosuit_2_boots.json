@@ -1,0 +1,74 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_nanosuit_1_boots": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "crysismod:nanosuit_1_boots"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_nanosuit_2b_boots": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "crysismod:nanosuit_2b_boots"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_nanosuit_kpa_boots": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "crysismod:nanosuit_kpa_boots"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_nanosuit_remastered_boots": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "crysismod:nanosuit_remastered_boots"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "crysismod:nanosuit_2_boots"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_nanosuit_1_boots",
+      "has_nanosuit_kpa_boots",
+      "has_nanosuit_2b_boots",
+      "has_nanosuit_remastered_boots",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "crysismod:nanosuit_2_boots"
+    ]
+  },
+  "sends_telemetry_event": false
+}

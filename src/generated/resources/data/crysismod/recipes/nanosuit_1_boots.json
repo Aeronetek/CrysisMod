@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "minecraft:iron_boots"
+    },
+    {
+      "item": "crysismod:nano_fibers"
+    },
+    {
+      "item": "crysismod:nano_fibers"
+    },
+    {
+      "item": "crysismod:nano_fibers"
+    },
+    {
+      "item": "crysismod:nano_fibers"
+    },
+    {
+      "item": "crysismod:nano_fibers"
+    },
+    {
+      "item": "crysismod:nano_fibers"
+    }
+  ],
+  "result": {
+    "item": "crysismod:nanosuit_1_boots"
+  }
+}

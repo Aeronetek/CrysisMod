@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": {
+      "item": "crysismod:orange_metal_panel"
+    },
+    "=": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "pattern": [
+    "#=",
+    "#=",
+    "#="
+  ],
+  "result": {
+    "item": "crysismod:orange_reinforced_metal_panel"
+  },
+  "show_notification": true
+}

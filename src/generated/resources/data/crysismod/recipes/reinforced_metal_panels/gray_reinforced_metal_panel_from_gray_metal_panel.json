@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": {
+      "item": "crysismod:gray_metal_panel"
+    },
+    "=": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "pattern": [
+    "#=",
+    "#=",
+    "#="
+  ],
+  "result": {
+    "item": "crysismod:gray_reinforced_metal_panel"
+  },
+  "show_notification": true
+}

@@ -1,0 +1,15 @@
+{
+  "name": "crysismod:military_base/base_start",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "element": {
+        "location": "crysismod:military_outpost/intel_building",
+        "processors": "crysismod:randomize_sand_bag_count",
+        "element_type": "minecraft:single_pool_element",
+        "projection": "rigid"
+      },
+      "weight": 50
+    }
+  ]
+}

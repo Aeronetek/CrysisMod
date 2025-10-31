@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "crysismod:block/enriched_uranium_block"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 294807715,
+    "spacing": 34,
+    "separation": 8
+  },
+  "structures": [
+    {
+      "structure": "crysismod:military_outpost",
+      "weight": 1
+    }
+  ]
+}

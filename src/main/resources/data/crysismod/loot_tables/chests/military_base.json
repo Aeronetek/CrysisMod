@@ -1,0 +1,283 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+		 {
+	        "type": "minecraft:item",
+		    "weight": 50,
+	        "name": "minecraft:air"
+		 },{
+          "type": "minecraft:item",
+          "weight": 3,
+		  "functions": [
+		              {
+		                "add": false,
+		                "count": {
+		                  "type": "minecraft:uniform",
+		                  "max": 1.0,
+		                  "min": 0.0
+		                },
+		                "function": "minecraft:set_count"
+		              }
+		            ],
+          "name": "crysismod:fy71"
+        },{
+		  "type": "minecraft:item",
+		  "weight": 1,
+		  "functions": [
+		              {
+		                "add": false,
+		                "count": {
+		                  "type": "minecraft:uniform",
+		                  "max": 1.0,
+		                  "min": 0.0
+		                },
+		                "function": "minecraft:set_count"
+		              }
+		            ],
+		  "name": "crysismod:shotgun"
+		},{
+		  "type": "minecraft:item",
+		  "weight": 1,
+		  "functions": [
+		              {
+		                "add": false,
+		                "count": {
+		                  "type": "minecraft:uniform",
+		                  "max": 1.0,
+		                  "min": 0.0
+		                },
+		                "function": "minecraft:set_count"
+		              }
+		            ],
+		  "name": "crysismod:smg"
+		},{
+		   "type": "minecraft:item",
+		   "weight": 1,
+		   "functions": [
+		               {
+		                 "add": false,
+		                 "count": {
+		                   "type": "minecraft:uniform",
+		                   "max": 1.0,
+		                   "min": 0.0
+		                 },
+		                 "function": "minecraft:set_count"
+		               }
+		             ],
+		   "name": "crysismod:missile_launcher"
+		},{
+	        "type": "minecraft:item",
+	        "weight": 1,
+			"functions": [
+			            {
+			              "add": false,
+			              "count": {
+			                "type": "minecraft:uniform",
+			                "max": 1.0,
+			                "min": 0.0
+			              },
+			              "function": "minecraft:set_count"
+			            }
+			          ],
+	        "name": "crysismod:precision_rifle"
+	      }
+      ],
+      "rolls": {
+        "type": "minecraft:uniform",
+        "max": 2.0,
+        "min": 1.0
+      }
+    },
+    {
+      "bonus_rolls": 1.0,
+      "entries": [
+		{
+          "type": "minecraft:item",
+          "weight": 1,
+          "name": "crysismod:detonator"
+        },{
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "add": false,
+              "count": {
+                "type": "minecraft:uniform",
+                "max": 7.0,
+                "min": 0.0
+              },
+              "function": "minecraft:set_count"
+            }
+          ],
+          "weight": 7,
+          "name": "crysismod:bullet"
+        },{
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "add": false,
+              "count": {
+                "type": "minecraft:uniform",
+                "max": 12.0,
+                "min": 0.0
+              },
+              "function": "minecraft:set_count"
+            }
+          ],
+          "weight": 3,
+          "name": "crysismod:c4"
+        }
+      ],
+      "rolls": {
+        "type": "minecraft:uniform",
+        "max": 2.0,
+        "min": 1.0
+      }
+    },
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+		{
+		"type": "minecraft:item",
+		  "functions": [
+		      {
+	        "add": false,
+	        "count": {
+		        "type": "minecraft:uniform",
+		        "max": 12.0,
+		        "min": 0.0
+		      },
+		          "function": "minecraft:set_count"
+		        }
+		      ],
+		      "weight": 7,
+		      "name": "crysismod:bullet"
+		     },{
+		       "type": "minecraft:item",
+		       "functions": [
+		       {
+		         "add": false,
+		         "count": {
+		         "type": "minecraft:uniform",
+		         "max": 6.0,
+		         "min": 0.0
+		       },
+		       "function": "minecraft:set_count"
+		     }
+		  ],
+		  "weight": 7,
+		  "name": "crysismod:frag_grenade"
+		},{
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "add": false,
+              "count": {
+                "type": "minecraft:uniform",
+                "max": 12.0,
+                "min": 0.0
+              },
+              "function": "minecraft:set_count"
+            }
+          ],
+          "weight": 7,
+          "name": "crysismod:bullet"
+        },{
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "add": false,
+              "count": {
+                "type": "minecraft:uniform",
+                "max": 8.0,
+                "min": 0.0
+              },
+              "function": "minecraft:set_count"
+            }
+          ],
+          "weight": 7,
+          "name": "crysismod:flashbang"
+        },{
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "add": false,
+              "count": {
+                "type": "minecraft:uniform",
+                "max": 7.0,
+                "min": 0.0
+              },
+              "function": "minecraft:set_count"
+            }
+          ],
+          "weight": 1,
+          "name": "crysismod:missile"
+        }
+      ],
+      "rolls": {
+        "type": "minecraft:uniform",
+        "max": 2.0,
+        "min": 1.0
+      }
+    },{
+      "bonus_rolls": 0.0,
+      "entries": [
+		{
+		    "type": "minecraft:item",
+		    "functions": [
+		        {
+		          "add": false,
+		          "count": {
+		          "type": "minecraft:uniform",
+		    	  "max": 10.0,
+		          "min": 3.0
+		        },
+		          "function": "minecraft:set_count"
+		        }
+		      ],
+		      "weight": 2,
+		      "name": "minecraft:paper"
+		},
+		{
+		    "type": "minecraft:item",
+		    "functions": [
+		        {
+		          "add": false,
+		          "count": {
+		          "type": "minecraft:uniform",
+		    	  "max": 1.0,
+		          "min": 1.0
+		        },
+		          "function": "minecraft:set_count"
+		        }
+		      ],
+		      "weight": 2,
+		      "name": "minecraft:map"
+		},
+		{
+		    "type": "minecraft:item",
+		    "functions": [
+		        {
+		          "add": false,
+		          "count": {
+		          "type": "minecraft:uniform",
+		    	  "max": 3.0,
+		          "min": 1.0
+		        },
+		          "function": "minecraft:set_count"
+		        }
+		      ],
+		      "weight": 1,
+		      "name": "minecraft:iron_ingot"
+		}
+	  ],
+      "rolls": {
+        "type": "minecraft:uniform",
+        "max": 2.0,
+        "min": 1.0
+      }
+    }
+  ]
+}

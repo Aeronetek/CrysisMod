@@ -1,0 +1,31 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.blaster.crysismod.mixin",
+  "refmap": "mixins.crysismod.refmap.json",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "server.EntityMixin",
+    "server.EntitySelectorMixin",
+    "server.LivingEntityMixin",
+    "server.PlayerMixin",
+    "server.ServerLevelMixin",
+  ],
+  "client": [
+    "client.ClientLevelMixin",
+    "client.GameRendererMixin",
+    "client.HumanoidArmorLayerMixin",
+    "client.HumanoidModelMixin",
+    "client.ItemInHandRendererMixin",
+    "client.ItemInHandLayerMixin",
+    "client.ItemRendererMixin",
+    "client.LightTextureMixin",
+    "client.PlayerModelMixin",
+    "client.PlayerRendererMixin"
+  ],
+  "server": [
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

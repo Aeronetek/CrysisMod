@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crysismod:nanosuit_1_leggings"
+    },
+    {
+      "item": "crysismod:nanosuit_kpa_leggings"
+    },
+    {
+      "item": "crysismod:nanosuit_2b_leggings"
+    },
+    {
+      "item": "crysismod:nanosuit_remastered_leggings"
+    }
+  ],
+  "result": {
+    "item": "crysismod:nanosuit_2_leggings"
+  }
+}

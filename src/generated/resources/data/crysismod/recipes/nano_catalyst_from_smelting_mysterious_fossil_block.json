@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 0.5,
+  "group": "mysterious fossil",
+  "ingredient": {
+    "item": "crysismod:mysterious_fossil_block"
+  },
+  "result": "crysismod:nano_catalyst"
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "#": {
+      "item": "crysismod:tin_ingot"
+    },
+    "+": {
+      "item": "crysismod:enriched_uranium"
+    }
+  },
+  "pattern": [
+    " ##",
+    "#+#",
+    " # "
+  ],
+  "result": {
+    "item": "crysismod:tactical_nuclear_grenade"
+  },
+  "show_notification": true
+}

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "#": {
+      "item": "minecraft:iron_nugget"
+    },
+    "+": {
+      "item": "minecraft:glowstone_dust"
+    },
+    "=": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "pattern": [
+    "#=#",
+    "#+#",
+    "###"
+  ],
+  "result": {
+    "count": 4,
+    "item": "crysismod:flashbang"
+  },
+  "show_notification": true
+}

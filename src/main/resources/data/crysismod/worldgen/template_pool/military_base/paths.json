@@ -1,0 +1,51 @@
+{
+  "name": "crysismod:military_base/paths",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "element": {
+        "location": "crysismod:military_base/paths/path_1",
+        "processors": "minecraft:street_plains",
+        "element_type": "minecraft:single_pool_element",
+        "projection": "terrain_matching"
+      },
+      "weight": 2
+    },
+    {
+      "element": {
+        "location": "crysismod:military_base/paths/path_2",
+        "processors": "minecraft:street_plains",
+        "element_type": "minecraft:single_pool_element",
+        "projection": "terrain_matching"
+      },
+      "weight": 2
+    },
+    {
+      "element": {
+        "location": "crysismod:military_base/paths/path_3",
+        "processors": "minecraft:street_plains",
+        "element_type": "minecraft:single_pool_element",
+        "projection": "terrain_matching"
+      },
+      "weight": 2
+    },
+    {
+      "element": {
+        "location": "crysismod:military_base/paths/path_4",
+        "processors": "minecraft:street_plains",
+        "element_type": "minecraft:single_pool_element",
+        "projection": "terrain_matching"
+      },
+      "weight": 4
+    },
+    {
+      "element": {
+        "location": "crysismod:military_base/paths/path_5",
+        "processors": "minecraft:street_plains",
+        "element_type": "minecraft:single_pool_element",
+        "projection": "terrain_matching"
+      },
+      "weight": 3
+    }
+  ]
+}

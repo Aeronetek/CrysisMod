@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "#": {
+      "item": "crysismod:nano_catalyst"
+    },
+    "x": {
+      "item": "minecraft:leather"
+    }
+  },
+  "pattern": [
+    " x#",
+    "x#x",
+    "#x "
+  ],
+  "result": {
+    "count": 2,
+    "item": "crysismod:nano_fibers"
+  },
+  "show_notification": true
+}

@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "minecraft:diamond_chestplate"
+    },
+    {
+      "item": "crysismod:nano_fibers"
+    },
+    {
+      "item": "crysismod:nano_fibers"
+    },
+    {
+      "item": "crysismod:nano_fibers"
+    },
+    {
+      "item": "crysismod:nano_fibers"
+    },
+    {
+      "item": "crysismod:nano_fibers"
+    },
+    {
+      "item": "crysismod:nano_fibers"
+    }
+  ],
+  "result": {
+    "item": "crysismod:nanosuit_remastered_chestplate"
+  }
+}

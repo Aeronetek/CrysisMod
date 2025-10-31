@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_mysterious_fossil_block": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "crysismod:mysterious_fossil_block"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "crysismod:nano_catalyst_from_smelting_mysterious_fossil_block"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_mysterious_fossil_block",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "crysismod:nano_catalyst_from_smelting_mysterious_fossil_block"
+    ]
+  },
+  "sends_telemetry_event": false
+}

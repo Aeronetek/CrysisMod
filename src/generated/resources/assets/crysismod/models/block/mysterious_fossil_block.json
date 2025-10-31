@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "crysismod:block/mysterious_fossil_block_top",
+    "side": "crysismod:block/mysterious_fossil_block_side"
+  }
+}

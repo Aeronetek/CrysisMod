@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "crysismod:block/mysterious_fossil_block",
+      "x": 90
+    },
+    "axis=y": {
+      "model": "crysismod:block/mysterious_fossil_block"
+    },
+    "axis=z": {
+      "model": "crysismod:block/mysterious_fossil_block",
+      "x": 90
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crysismod:nanosuit_1_helmet"
+    },
+    {
+      "item": "crysismod:nanosuit_kpa_helmet"
+    },
+    {
+      "item": "crysismod:nanosuit_2b_helmet"
+    },
+    {
+      "item": "crysismod:nanosuit_remastered_helmet"
+    }
+  ],
+  "result": {
+    "item": "crysismod:nanosuit_2_helmet"
+  }
+}

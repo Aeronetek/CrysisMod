@@ -1,0 +1,37 @@
+package com.blaster.crysismod.mixin_interfaces;
+
+import com.blaster.crysismod.nanosuit_functions.Nanosuit;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+
+import java.util.Optional;
+import java.util.UUID;
+
+public interface ICrysisModPlayer {
+    // ************************************************************************
+    //                          Nanosuit
+    // ************************************************************************
+
+    Nanosuit getNanosuit();
+    void setNanosuit(Nanosuit suit);
+    boolean hasNanosuit();
+
+    // ************************************************************************
+    //                          Carrying
+    // ************************************************************************
+
+    Entity getCarriedEntity();
+    Optional<UUID> getCarriedUUID();
+    void setCarriedEntity(Entity entity);
+
+    default boolean isCarrying() {
+        return getCarriedEntity() != null;
+    }
+
+    void positionCarriedEntity(Entity entity);
+
+    static ICrysisModPlayer get(Player player) {
+        return (ICrysisModPlayer) player;
+    }
+
+}

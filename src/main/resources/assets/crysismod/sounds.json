@@ -1,0 +1,10 @@
+{
+  "shotgun_shoot":          { "subtitle": "sounds.crysismod.shotgun_shoot",          "sounds": [{"name": "crysismod:shotgun_shoot"}] },
+  "pistol_shoot":           { "subtitle": "sounds.crysismod.pistol_shoot",           "sounds": [{"name": "crysismod:pistol_shoot"}] },
+  "machine_gun_shoot":      { "subtitle": "sounds.crysismod.machine_gun_shoot",      "sounds": [{"name": "crysismod:machine_gun_shoot"}] },
+  "gauss_rifle_shoot":      { "subtitle": "sounds.crysismod.gauss_rifle_shoot",      "sounds": [{"name": "crysismod:gauss_rifle_shoot"}] },
+  "precision_rifle_shoot":  { "subtitle": "sounds.crysismod.precision_rifle_shoot",  "sounds": [{"name": "crysismod:precision_rifle_shoot"}] },
+  "frag_grenade_explosion": { "subtitle": "sounds.crysismod.frag_grenade_explosion", "sounds": [{"name": "crysismod:fragment_explosion"}] },
+  "frag_out":               { "subtitle": "sounds.crysismod.frag_out",               "sounds": [{"name": "crysismod:frag_grenade_out"}] },
+  "reload":                 { "subtitle": "sounds.crysismod.reload",                 "sounds": [{"name": "crysismod:reload"}] }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:fossil",
+  "config": {
+    "fossil_processors": "minecraft:fossil_rot",
+    "fossil_structures": [
+      "crysismod:fossils/mysterious_fossil"
+    ],
+    "max_empty_corners_allowed": 4,
+    "overlay_processors": "minecraft:fossil_coal",
+    "overlay_structures": [
+      "crysismod:fossils/mysterious_fossil"
+    ]
+  }
+}

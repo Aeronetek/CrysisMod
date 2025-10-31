@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crysismod:nanosuit_1_boots"
+    },
+    {
+      "item": "crysismod:nanosuit_kpa_boots"
+    },
+    {
+      "item": "crysismod:nanosuit_2b_boots"
+    },
+    {
+      "item": "crysismod:nanosuit_remastered_boots"
+    }
+  ],
+  "result": {
+    "item": "crysismod:nanosuit_2_boots"
+  }
+}

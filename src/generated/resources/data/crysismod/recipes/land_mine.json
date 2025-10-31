@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "#": {
+      "item": "minecraft:gunpowder"
+    },
+    "+": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "pattern": [
+    "+++",
+    "###"
+  ],
+  "result": {
+    "count": 4,
+    "item": "crysismod:land_mine"
+  },
+  "show_notification": true
+}

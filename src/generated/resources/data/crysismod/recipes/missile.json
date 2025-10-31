@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "#": {
+      "item": "crysismod:tin_ingot"
+    },
+    "+": {
+      "item": "minecraft:gunpowder"
+    }
+  },
+  "pattern": [
+    "## ",
+    "++#",
+    "## "
+  ],
+  "result": {
+    "count": 4,
+    "item": "crysismod:missile"
+  },
+  "show_notification": true
+}

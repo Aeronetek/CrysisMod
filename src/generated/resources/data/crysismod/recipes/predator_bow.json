@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "%": {
+      "item": "crysismod:nano_catalyst"
+    },
+    "/": {
+      "item": "minecraft:iron_ingot"
+    },
+    "|": {
+      "item": "minecraft:string"
+    }
+  },
+  "pattern": [
+    "%/|",
+    "/ |",
+    "%/|"
+  ],
+  "result": {
+    "item": "crysismod:predator_bow"
+  },
+  "show_notification": true
+}

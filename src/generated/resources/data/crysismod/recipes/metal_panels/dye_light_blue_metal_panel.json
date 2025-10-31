@@ -1,0 +1,60 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "metal_panels",
+  "ingredients": [
+    {
+      "item": "minecraft:light_blue_dye"
+    },
+    [
+      {
+        "item": "crysismod:metal_panel"
+      },
+      {
+        "item": "crysismod:green_metal_panel"
+      },
+      {
+        "item": "crysismod:red_metal_panel"
+      },
+      {
+        "item": "crysismod:blue_metal_panel"
+      },
+      {
+        "item": "crysismod:lime_metal_panel"
+      },
+      {
+        "item": "crysismod:cyan_metal_panel"
+      },
+      {
+        "item": "crysismod:purple_metal_panel"
+      },
+      {
+        "item": "crysismod:magenta_metal_panel"
+      },
+      {
+        "item": "crysismod:pink_metal_panel"
+      },
+      {
+        "item": "crysismod:orange_metal_panel"
+      },
+      {
+        "item": "crysismod:black_metal_panel"
+      },
+      {
+        "item": "crysismod:brown_metal_panel"
+      },
+      {
+        "item": "crysismod:white_metal_panel"
+      },
+      {
+        "item": "crysismod:yellow_metal_panel"
+      },
+      {
+        "item": "crysismod:gray_metal_panel"
+      }
+    ]
+  ],
+  "result": {
+    "item": "crysismod:light_blue_metal_panel"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "metal_doors",
+  "ingredients": [
+    {
+      "item": "minecraft:purple_dye"
+    },
+    [
+      {
+        "item": "crysismod:metal_door"
+      },
+      {
+        "item": "crysismod:green_metal_door"
+      },
+      {
+        "item": "crysismod:red_metal_door"
+      },
+      {
+        "item": "crysismod:blue_metal_door"
+      },
+      {
+        "item": "crysismod:light_blue_metal_door"
+      },
+      {
+        "item": "crysismod:lime_metal_door"
+      },
+      {
+        "item": "crysismod:cyan_metal_door"
+      },
+      {
+        "item": "crysismod:magenta_metal_door"
+      },
+      {
+        "item": "crysismod:pink_metal_door"
+      },
+      {
+        "item": "crysismod:orange_metal_door"
+      },
+      {
+        "item": "crysismod:black_metal_door"
+      },
+      {
+        "item": "crysismod:brown_metal_door"
+      },
+      {
+        "item": "crysismod:white_metal_door"
+      },
+      {
+        "item": "crysismod:yellow_metal_door"
+      },
+      {
+        "item": "crysismod:gray_metal_door"
+      }
+    ]
+  ],
+  "result": {
+    "item": "crysismod:purple_metal_door"
+  }
+}
