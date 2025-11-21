@@ -6,14 +6,12 @@ import com.blaster.crysismod.item.interfaces.ICustomRenderer;
 import com.blaster.crysismod.item.interfaces.IRenderable;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.layers.PlayerItemInHandLayer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
@@ -52,31 +50,69 @@ public abstract class ItemInHandRendererMixin {
     }
     @Inject(method = "renderItem", at = @At("RETURN"))
     private void renderItem(LivingEntity pEntity, ItemStack pItemStack, ItemDisplayContext pDisplayContext, boolean pLeftHand, PoseStack pPoseStack, MultiBufferSource pBuffer, int pSeed, CallbackInfo ci) {
-        if (pItemStack.getItem() instanceof IRenderable renderable) {
+        if (Minecraft.getInstance().options.getCameraType() != CameraType.FIRST_PERSON)
+            return;
+        if (Minecraft.getInstance().player != pEntity)
+            return;
+        if (pItemStack.getItem() instanceof IRenderable) {
             ICustomRenderer rendererInterface = ICustomRenderer.Get(pItemStack);
             if (rendererInterface == null)
                 return;
 
             CustomItemRenderer renderer = rendererInterface.getCustomRenderer();
 
-            HumanoidArm humanoidarm = pLeftHand ? pEntity.getMainArm() : pEntity.getMainArm().getOpposite();
             AbstractClientPlayer player = minecraft.player;
             if (player == null)
                 return;
 
-            fakeRenderPlayerArmCopy( player, renderer, pPoseStack, pBuffer, minecraft.getEntityRenderDispatcher().getPackedLightCoords(player, minecraft.getPartialTick()), 0, 0, humanoidarm );
+            PlayerArmForCustomItemRenderer( player, renderer, pPoseStack, pBuffer, minecraft.getEntityRenderDispatcher().getPackedLightCoords(player, minecraft.getPartialTick()) );
         }
     }
 
-    private void fakeRenderPlayerArmCopy(@NotNull AbstractClientPlayer player, @NotNull CustomItemRenderer renderer, PoseStack pPoseStack, MultiBufferSource pBuffer, int pCombinedLight, float pEquippedProgress, float pSwingProgress, HumanoidArm pSide){
-        boolean flag = pSide != HumanoidArm.LEFT;
+    private void PlayerArmForCustomItemRenderer(@NotNull AbstractClientPlayer player, @NotNull CustomItemRenderer renderer, PoseStack pPoseStack, MultiBufferSource pBuffer, int pCombinedLight){
         RenderSystem.setShaderTexture(0, player.getSkinTextureLocation());
-        PlayerRenderer playerrenderer = (PlayerRenderer) minecraft.getEntityRenderDispatcher().<AbstractClientPlayer>getRenderer(player);
-        if (flag) {
+        PlayerRenderer playerrenderer = (PlayerRenderer) minecraft.getEntityRenderDispatcher().getRenderer(player);
+
+        final float xOffset = 0.4f;
+
+        final float rightArmX = ((renderer.rightArm.x - renderer.rightArm.getInitialPose().x) / 16);
+        final float rightArmY = ((renderer.rightArm.y - renderer.rightArm.getInitialPose().y) / 16);
+        final float rightArmZ = ((renderer.rightArm.z - renderer.rightArm.getInitialPose().z) / 16);
+        final float leftArmX = ((renderer.leftArm.x - renderer.leftArm.getInitialPose().x) / 16);
+        final float leftArmY = ((renderer.leftArm.y - renderer.leftArm.getInitialPose().y) / 16);
+        final float leftArmZ = ((renderer.leftArm.z - renderer.leftArm.getInitialPose().z) / 16);
+
+        pPoseStack.pushPose();
+        {
+            pPoseStack.translate(rightArmX, rightArmY, rightArmZ);
+
+            pPoseStack.translate(-xOffset * 2, 0, 0);
+            if (renderer.rightArm.xRot != 0.0F || renderer.rightArm.yRot != 0.0F || renderer.rightArm.zRot != 0.0F) {
+                pPoseStack.mulPose((new Quaternionf()).rotationZYX(renderer.rightArm.zRot, renderer.rightArm.yRot, renderer.rightArm.xRot));
+            }
+            pPoseStack.translate(xOffset * renderer.scale, 0, -0);
+
+            pPoseStack.scale(renderer.scale, renderer.scale, renderer.scale);
+
             playerrenderer.renderRightHand(pPoseStack, pBuffer, pCombinedLight, player);
-        } else {
+        }
+        pPoseStack.popPose();
+
+        pPoseStack.pushPose();
+        {
+            pPoseStack.translate(leftArmX, leftArmY, leftArmZ);
+
+            pPoseStack.translate(xOffset * 2, 0, 0);
+            if (renderer.leftArm.xRot != 0.0F || renderer.leftArm.yRot != 0.0F || renderer.leftArm.zRot != 0.0F) {
+                pPoseStack.mulPose((new Quaternionf()).rotationZYX(renderer.leftArm.zRot, renderer.leftArm.yRot, renderer.leftArm.xRot));
+            }
+            pPoseStack.translate(-xOffset * renderer.scale, 0, -0);
+
+            pPoseStack.scale(renderer.scale, renderer.scale, renderer.scale);
+
             playerrenderer.renderLeftHand(pPoseStack, pBuffer, pCombinedLight, player);
         }
+        pPoseStack.popPose();
     }
 
     // allow ourselves access to this private method

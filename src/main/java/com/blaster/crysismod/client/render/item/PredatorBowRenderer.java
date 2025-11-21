@@ -6,6 +6,7 @@ import com.blaster.crysismod.client.animations.ReversibleAnimationState;
 import com.blaster.crysismod.client.model.item.PredatorBowModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -24,6 +25,7 @@ public class PredatorBowRenderer extends CustomItemRenderer {
     public int tickCount;
 
     private final PredatorBowModel model = new PredatorBowModel();
+    public final AnimationState idle = new AnimationState();
     public final AnimationState draw = new AnimationState();
     public final AnimationState fire = new AnimationState();
     public final AnimationState rise = new AnimationState();
@@ -56,18 +58,24 @@ public class PredatorBowRenderer extends CustomItemRenderer {
 
     @Override
     public boolean preRender(@Nullable LivingEntity pEntity, ItemStack pItemStack, ItemDisplayContext pDisplayContext, PoseStack pPoseStack, MultiBufferSource pBuffer, int pPackedLight, int pPackedOverlay) {
-        if (pEntity != null) {
+        boolean firstPerson = Minecraft.getInstance().options.getCameraType() == CameraType.FIRST_PERSON && Minecraft.getInstance().player == pEntity;
+        if (firstPerson) {
 
-            this.tickCount = pEntity.tickCount;
-            this.updateAnimations(pItemStack, pEntity);
+            if (pEntity != null) {
 
+                this.tickCount = pEntity.tickCount;
+                this.updateAnimations(pItemStack, pEntity);
+
+            }
+
+            pPoseStack.translate(0.0f, 0.5f, 0.1f);
+            pPoseStack.mulPose(Axis.ZP.rotationDegrees(180));
+
+            model.setupAnim(this, pItemStack, pEntity);
         }
 
-        pPoseStack.translate(0.0f, 0.5f, 0.1f);
-        pPoseStack.mulPose(Axis.ZP.rotationDegrees(180));
+        model.renderToBuffer(pPoseStack, firstPerson, pBuffer.getBuffer(RenderType.entitySolid(PredatorBowRenderer.TEXTURE_LOCATION)), pPackedLight, pPackedOverlay, 1.0f, 1.0f, 1.0f, 1.0f);
 
-        model.setupAnim(this, pItemStack, pEntity);
-        model.renderToBuffer(pPoseStack, pBuffer.getBuffer(RenderType.entitySolid(PredatorBowRenderer.TEXTURE_LOCATION)), pPackedLight, pPackedOverlay, 1.0f, 1.0f, 1.0f, 1.0f);
         return true;
     }
 
@@ -91,12 +99,15 @@ public class PredatorBowRenderer extends CustomItemRenderer {
     }
 
     private void updateAnimationsWhenRisen(ItemStack pItemStack, LivingEntity pEntity) {
+        idle.startIfStopped(this.tickCount);
         if (pEntity.getItemInHand(this.hand).getItem() != pItemStack.getItem()) {
             this.riseState = RiseState.None;
         }
 
         if (pEntity.isUsingItem() && pEntity.getUseItem() == pItemStack) {
             this.stopMoving();
+            if (fire.isStarted())
+                fire.stop();
             draw.startIfStopped(tickCount);
         } else if (draw.isStarted()) {
             draw.stop();

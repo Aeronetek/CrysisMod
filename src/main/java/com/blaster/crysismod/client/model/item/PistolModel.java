@@ -1,32 +1,15 @@
 package com.blaster.crysismod.client.model.item;
 
-import com.blaster.crysismod.ClientProxy;
 import com.blaster.crysismod.CrysisMod;
 import com.blaster.crysismod.client.animations.PistolAnimations;
-import com.blaster.crysismod.client.render.item.CustomItemRenderer;
 import com.blaster.crysismod.client.render.item.PistolRenderer;
-import com.blaster.crysismod.nanosuit_functions.NanosuitUtilities;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
-import net.minecraft.client.CameraType;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.HumanoidArm;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import org.jetbrains.annotations.NotNull;
-import org.joml.Quaternionf;
 
 // Made with Blockbench 4.12.6
 // Exported for Minecraft version 1.17 or later with Mojang mappings
@@ -35,30 +18,18 @@ import org.joml.Quaternionf;
 public class PistolModel extends AnimatableItemModel<PistolRenderer> {
 	// This layer location should be baked with EntityRendererProvider.Context in the entity renderer and passed into this model's constructor
 	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(new ResourceLocation(CrysisMod.MODID, "pistol"), "main");
-	private final ModelPart arm;
-	private final ModelPart pistol;
-	private final ModelPart head;
-	private final ModelPart handle;
-	private final ModelPart clip;
-	private final ModelPart trigger;
 
 	public PistolModel() {
-		super(PistolModel.LAYER_LOCATION);
-		this.arm = root.getChild("arm");
-		this.pistol = this.arm.getChild("pistol");
-		this.head = this.pistol.getChild("head");
-		this.handle = this.pistol.getChild("handle");
-		this.clip = this.pistol.getChild("clip");
-		this.trigger = this.pistol.getChild("trigger");
+		super(PistolModel.LAYER_LOCATION, "right_arm", "left_arm", 2.0f);
 	}
 
 	public static LayerDefinition createBodyLayer() {
 		MeshDefinition meshdefinition = new MeshDefinition();
 		PartDefinition partdefinition = meshdefinition.getRoot();
 
-		PartDefinition arm = partdefinition.addOrReplaceChild("arm", CubeListBuilder.create().texOffs(-25, -22).addBox(-8.0F, -4.0F, -24.0F, 8.0F, 8.0F, 24.0F, new CubeDeformation(0.0F)), PartPose.offset(4.0F, 20.0F, 21.0F));
+		PartDefinition right_arm = partdefinition.addOrReplaceChild("right_arm", CubeListBuilder.create().texOffs(32, 12).addBox(-2.75F, 0.0F, -4.0F, 8.0F, 24.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offset(-13.25F, 0.0F, 0.0F));
 
-		PartDefinition pistol = arm.addOrReplaceChild("pistol", CubeListBuilder.create(), PartPose.offset(-4.0F, -4.0F, -22.0F));
+		PartDefinition pistol = right_arm.addOrReplaceChild("pistol", CubeListBuilder.create(), PartPose.offsetAndRotation(0.25F, 18.0F, -2.0F, 1.5708F, 0.0F, 0.0F));
 
 		PartDefinition head = pistol.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0).addBox(-9.0F, -15.0F, -7.0F, 2.0F, 5.0F, 23.0F, new CubeDeformation(0.0F))
 				.texOffs(36, 38).addBox(-8.75F, -14.0F, 16.0F, 0.5F, 1.0F, 1.0F, new CubeDeformation(0.0F))
@@ -92,26 +63,31 @@ public class PistolModel extends AnimatableItemModel<PistolRenderer> {
 
 		PartDefinition cube_r5 = trigger.addOrReplaceChild("cube_r5", CubeListBuilder.create().texOffs(32, 37).addBox(-8.0F, -13.0F, 3.0F, 0.5F, 3.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, -0.3927F, 0.0F, 0.0F));
 
+		PartDefinition left_arm = partdefinition.addOrReplaceChild("left_arm", CubeListBuilder.create().texOffs(32, 12).addBox(-5.25F, 0.0F, -4.0F, 8.0F, 24.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offset(13.25F, 0.0F, 0.0F));
+
 		return LayerDefinition.create(meshdefinition, 64, 64);
 	}
 
 	@Override
 	public void setupAnim(PistolRenderer pRenderer, ItemStack pStack, Entity pEntity) {
 		super.setupAnim(pRenderer, pStack, pEntity);
- 		if (Minecraft.getInstance().options.getCameraType() == CameraType.FIRST_PERSON && Minecraft.getInstance().player == pEntity) {
-			this.animate(pRenderer.fire, PistolAnimations.FIRE, pRenderer.getAgeInTicks(), 1.0f);
-			this.animate(pRenderer.reload, PistolAnimations.RELOAD, pRenderer.getAgeInTicks(), 1.0f);
 
-			pRenderer.armXRot = this.arm.xRot;
-			pRenderer.armYRot = this.arm.yRot;
-			pRenderer.armZRot = this.arm.zRot;
-		}
+		this.animate(pRenderer.idle, PistolAnimations.Idle, pRenderer.getAgeInTicks(), 1.0f);
+		this.animate(pRenderer.fire, PistolAnimations.FIRE, pRenderer.getAgeInTicks(), 1.0f);
+		this.animate(pRenderer.reload, PistolAnimations.RELOAD, pRenderer.getAgeInTicks(), 1.0f);
+		this.animate(pRenderer.aim, PistolAnimations.Aim, pRenderer.getAgeInTicks(), 1.0f);
 	}
 
 	@Override
-	public void renderToBuffer(PoseStack pPoseStack, VertexConsumer pVertexConsumer, int pPackedLight, int pPackedOverlay, float pRed, float pGreen, float pBlue, float pAlpha) {
-		pPoseStack.setIdentity();
-
-		this.root.render(pPoseStack, pVertexConsumer, pPackedLight, pPackedOverlay, pRed, pGreen, pBlue, pAlpha);
+	public void firstPersonTransform(PoseStack pPoseStack) {
+		// move the players arms down
+		pPoseStack.translate(0, -0.65, -0.15);
+		super.firstPersonTransform(pPoseStack);
+	}
+	@Override
+	public void thirdPersonTransform(PoseStack pPoseStack) {
+		// move the players arms down
+		pPoseStack.translate(-0.375, -0.15, 0.65);
+		super.thirdPersonTransform(pPoseStack);
 	}
 }

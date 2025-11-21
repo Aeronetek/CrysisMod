@@ -6,49 +6,34 @@ import com.blaster.crysismod.client.render.item.PredatorBowRenderer;
 import com.blaster.crysismod.item.custom.PredatorBowItem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
-import net.minecraft.client.CameraType;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
+import org.joml.Quaternionf;
 
 public class PredatorBowModel extends AnimatableItemModel<PredatorBowRenderer> {
     // This layer location should be baked with EntityRendererProvider.Context in the entity renderer and passed into this model's constructor
     public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(new ResourceLocation(CrysisMod.MODID, "predatorbowmodel"), "main");
 
-    private final ModelPart bow;
-    private final ModelPart bottom_half;
-    private final ModelPart top_half;
-    private final ModelPart TopString;
-    private final ModelPart BottomString;
-    private final ModelPart Arrow;
-
     public PredatorBowModel() {
-        super(PredatorBowModel.LAYER_LOCATION);
-        this.bow = root.getChild("Bow");
-        this.bottom_half = this.bow.getChild("bottom_half");
-        this.top_half = this.bow.getChild("top_half");
-        this.TopString = this.bow.getChild("TopString");
-        this.BottomString = this.bow.getChild("BottomString");
-        this.Arrow = this.bow.getChild("Arrow");
+        super(PredatorBowModel.LAYER_LOCATION, "right_arm", "left_arm", 2.0f);
     }
 
     public static LayerDefinition createBodyLayer() {
         MeshDefinition meshdefinition = new MeshDefinition();
         PartDefinition partdefinition = meshdefinition.getRoot();
 
-        PartDefinition Bow = partdefinition.addOrReplaceChild("Bow", CubeListBuilder.create().texOffs(0, 67).addBox(-1.75F, -14.0F, -7.0F, 0.0F, 7.0F, 10.0F, new CubeDeformation(0.0F))
+        PartDefinition right_arm = partdefinition.addOrReplaceChild("right_arm", CubeListBuilder.create().texOffs(35, 61).addBox(-2.75F, 0.0F, -4.0F, 8.0F, 24.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offset(-13.25F, 0.0F, 0.0F));
+
+        PartDefinition Bow = right_arm.addOrReplaceChild("Bow", CubeListBuilder.create().texOffs(0, 67).addBox(-1.75F, -14.0F, -7.0F, 0.0F, 7.0F, 10.0F, new CubeDeformation(0.0F))
                 .texOffs(20, 67).addBox(1.75F, -14.0F, -7.0F, 0.0F, 7.0F, 10.0F, new CubeDeformation(0.0F))
                 .texOffs(84, 21).addBox(-1.0F, -6.25F, -8.25F, 2.0F, 2.0F, 3.0F, new CubeDeformation(0.0F))
                 .texOffs(42, 53).addBox(-0.5F, -13.0F, -10.0F, 1.0F, 1.0F, 17.0F, new CubeDeformation(0.0F))
                 .texOffs(40, 71).addBox(-1.5F, -13.98F, -4.0F, 3.0F, 5.0F, 8.0F, new CubeDeformation(0.0F))
-                .texOffs(62, 13).addBox(-1.5F, -14.0F, -7.0F, 3.0F, 7.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 16.0F, 0.0F));
+                .texOffs(62, 13).addBox(-1.5F, -14.0F, -7.0F, 3.0F, 7.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(2.25F, 16.0F, 0.0F, 1.5708F, 0.0F, 0.0F));
 
         PartDefinition cube_r1 = Bow.addOrReplaceChild("cube_r1", CubeListBuilder.create().texOffs(82, 44).addBox(-1.0F, -2.0F, 0.0F, 3.0F, 2.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.5F, -7.0F, 1.0F, 0.7418F, 0.0F, 0.0F));
 
@@ -99,34 +84,43 @@ public class PredatorBowModel extends AnimatableItemModel<PredatorBowRenderer> {
                 .texOffs(56, 84).addBox(0.0F, -1.5F, -14.8333F, 0.0F, 3.0F, 3.0F, new CubeDeformation(0.0F))
                 .texOffs(82, 49).addBox(-1.5F, 0.0F, -14.8333F, 3.0F, 0.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -9.0F, -10.1667F, 0.0F, 0.0F, -0.0436F));
 
+        PartDefinition left_arm = partdefinition.addOrReplaceChild("left_arm", CubeListBuilder.create().texOffs(34, 64).addBox(-5.25F, 0.0F, -4.0F, 8.0F, 24.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offset(13.25F, 0.0F, 0.0F));
+
         return LayerDefinition.create(meshdefinition, 128, 128);
     }
 
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-        bow.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+    public void setupAnim(PredatorBowRenderer pRenderer, ItemStack stack, Entity pEntity) {
+        super.setupAnim(pRenderer, stack, pEntity);
+
+        if (!(stack.getItem() instanceof PredatorBowItem item))
+            return;
+
+        this.animate(pRenderer.idle, PredatorBowAnimations.IDLE, pRenderer.getAgeInTicks(), 1.0f);
+
+//        this.animate(pRenderer.rise, PredatorBowAnimations.EQUIP, pRenderer.getAgeInTicks(), 1.5f);
+//        this.animate(pRenderer.startMoving, PredatorBowAnimations.LOWER_BOW_TO_WALK, pRenderer.getAgeInTicks(), 1.0f);
+//        this.animate(pRenderer.stopMoving, PredatorBowAnimations.BRING_BOW_BACK_UP, pRenderer.getAgeInTicks(), 1.0f);
+//        this.animate(pRenderer.move, PredatorBowAnimations.WALK, pRenderer.getAgeInTicks(), 2.0f);
+
+        final float drawAnimationLengthInTicks = 20;
+        float drawSpeed = drawAnimationLengthInTicks / PredatorBowItem.TICKS_TO_WAIT_BY_DRAW_WEIGHT[item.getDrawWeight(stack)]; {
+            this.animate(pRenderer.draw, PredatorBowAnimations.DRAW, pRenderer.getAgeInTicks(), drawSpeed);
+        }
+
+        this.animate(pRenderer.fire, PredatorBowAnimations.FIRE, pRenderer.getAgeInTicks(), 2.0f);
     }
 
     @Override
-    public void setupAnim(PredatorBowRenderer renderer, ItemStack stack, Entity pEntity) {
-        super.setupAnim(renderer, stack, pEntity);
-        this.animate(renderer.rise, PredatorBowAnimations.EQUIP, renderer.getAgeInTicks(), 1.5f);
-        this.animate(renderer.startMoving, PredatorBowAnimations.LOWER_BOW_TO_WALK, renderer.getAgeInTicks(), 1.0f);
-//        this.animate(renderer.stopMoving, PredatorBowAnimations.BRING_BOW_BACK_UP, renderer.getAgeInTicks(), 1.0f);
-        this.animate(renderer.move, PredatorBowAnimations.WALK, renderer.getAgeInTicks(), 2.0f);
-
-        PredatorBowItem item = (PredatorBowItem) stack.getItem();
-        final float drawAnimationLengthInTicks = 20;
-        float drawSpeed = drawAnimationLengthInTicks / PredatorBowItem.TICKS_TO_WAIT_BY_DRAW_WEIGHT[item.getDrawWeight(stack)]; {
-            this.animate(renderer.draw, PredatorBowAnimations.DRAW, renderer.getAgeInTicks(), drawSpeed);
-        }
-
-        this.animate(renderer.fire, PredatorBowAnimations.FIRE, renderer.getAgeInTicks(), 2.0f);
-
-        if (Minecraft.getInstance().options.getCameraType() != CameraType.FIRST_PERSON || Minecraft.getInstance().player != pEntity) {
-            bow.x = bow.getInitialPose().x;
-            bow.y = bow.getInitialPose().y;
-            bow.z = bow.getInitialPose().z;
-        }
+    public void firstPersonTransform(PoseStack pPoseStack) {
+        // move the players arms down
+        pPoseStack.translate(0, -0.5, -0.5);
+        super.firstPersonTransform(pPoseStack);
+    }
+    @Override
+    public void thirdPersonTransform(PoseStack pPoseStack) {
+        // move the players arms down
+        pPoseStack.translate(-0.375, -0.15, 0.65);
+        super.thirdPersonTransform(pPoseStack);
     }
 }

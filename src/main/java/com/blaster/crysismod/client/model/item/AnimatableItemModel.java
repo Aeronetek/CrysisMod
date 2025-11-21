@@ -2,33 +2,96 @@ package com.blaster.crysismod.client.model.item;
 
 import com.blaster.crysismod.CrysisMod;
 import com.blaster.crysismod.client.render.item.CustomItemRenderer;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
-
-import javax.naming.OperationNotSupportedException;
+import org.jetbrains.annotations.NotNull;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 public class AnimatableItemModel<T extends CustomItemRenderer> extends HierarchicalModel<Entity> {
     public final ModelPart root;
-    AnimatableItemModel(ModelLayerLocation location) {
+    public final ModelPart rightarm;
+    public final ModelPart leftarm;
+    public final float scale;
+    public final float inverseScale;
+    public final Vector3f offsetScale = new Vector3f(0.0f);
+
+    // - Parameters
+    //   - location: The Layer location your createBodyLayer() method is registered with in your forge events
+    //   - rightArmName: The name of the right arm (the right arm must exist and must be a child of the root. It must be precisely to scale with the regular players arm more on that later)
+    //   - leftArmName: The name of the left arm (the left arm must exist and must be a child of the root. It must be precisely to scale with the regular players arm more on that later)
+    //   - scale: the scale at which you made your model bigger than the player's regular model
+    // TODO: explain all the things nessecary for proper arm placment here...
+    AnimatableItemModel(ModelLayerLocation location, String rightArmName, String leftArmName, float scale) {
         this.root = Minecraft.getInstance().getEntityModels().bakeLayer(location);
+
+        this.rightarm = root.getChild(rightArmName);
+        this.leftarm = root.getChild(leftArmName);
+
+        this.scale = scale;
+        this.inverseScale = 1.0f / scale;
+
+		this.rightarm.skipDraw = true;
+		this.leftarm.skipDraw = true;
     }
     @Override
-    public ModelPart root() {
+    public @NotNull ModelPart root() {
         return this.root;
     }
 
 
-    public void setupAnim(T renderer, ItemStack stack, Entity pEntity) {
+    public void setupAnim(T pRenderer, ItemStack stack, Entity pEntity) {
         this.root().getAllParts().forEach(ModelPart::resetPose);
+
+        pRenderer.rightArm = this.rightarm;
+        pRenderer.leftArm = this.leftarm;
+
+        pRenderer.scale = this.scale;
+        pRenderer.inverseScale = this.inverseScale;
+    }
+
+    public void firstPersonTransform(PoseStack pPoseStack) {
+        // the player's arm is upside down, let's fix that
+        pPoseStack.mulPose((new Quaternionf()).rotationZYX((float) Math.toRadians(180.0f), 0.0f, (float) Math.toRadians(270.0f)));
+        // the model is 'this.scale' times the size of the players arms
+        // let's scale it down
+        pPoseStack.scale(this.inverseScale, this.inverseScale, this.inverseScale);
+    }
+    public void thirdPersonTransform(PoseStack pPoseStack) {
+        // the player's arm is upside down, let's fix that
+        pPoseStack.mulPose((new Quaternionf()).rotationZYX((float) Math.toRadians(180.0f), 0.0f, (float) Math.toRadians(270.0f)));
+        // the model is 'this.scale' times the size of the players arms
+        // let's scale it down
+        pPoseStack.scale(this.inverseScale, this.inverseScale, this.inverseScale);
+    }
+
+    public void renderToBuffer(PoseStack pPoseStack, boolean firstPerson, VertexConsumer pVertexConsumer, int pPackedLight, int pPackedOverlay, float pRed, float pGreen, float pBlue, float pAlpha) {
+        if (firstPerson) {
+            // destroy all of Mojang's hard work trying to prepare the player's hand
+            pPoseStack.setIdentity();
+            this.firstPersonTransform(pPoseStack);
+        } else {
+            this.thirdPersonTransform(pPoseStack);
+        }
+        // render the pistol
+        this.root.render(pPoseStack, pVertexConsumer, pPackedLight, pPackedOverlay, pRed, pGreen, pBlue, pAlpha);
     }
 
     @Override
     @Deprecated(since = "setupAnim(Entity, float, float, float, float, float) is not allowed to be called on an AnimatableItemModel, call setupAnim(T, ItemStack, Entity) instead")
-    public final void setupAnim(Entity pEntity, float pLimbSwing, float pLimbSwingAmount, float pAgeInTicks, float pNetHeadYaw, float pHeadPitch) {
+    public void renderToBuffer(@NotNull PoseStack pPoseStack, @NotNull VertexConsumer pVertexConsumer, int pPackedLight, int pPackedOverlay, float pRed, float pGreen, float pBlue, float pAlpha) {
+        CrysisMod.LOGGER.error("setupAnim(Entity, float, float, float, float, float) is not allowed to be called on an AnimatableItemModel, call setupAnim(T, ItemStack, Entity) instead");
+    }
+
+        @Override
+    @Deprecated(since = "setupAnim(Entity, float, float, float, float, float) is not allowed to be called on an AnimatableItemModel, call setupAnim(T, ItemStack, Entity) instead")
+    public final void setupAnim(@NotNull Entity pEntity, float pLimbSwing, float pLimbSwingAmount, float pAgeInTicks, float pNetHeadYaw, float pHeadPitch) {
         CrysisMod.LOGGER.error("setupAnim(Entity, float, float, float, float, float) is not allowed to be called on an AnimatableItemModel, call setupAnim(T, ItemStack, Entity) instead");
     }
 }

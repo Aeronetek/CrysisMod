@@ -1,5 +1,6 @@
 package com.blaster.crysismod.client.animations;
 
+import net.minecraft.client.animation.AnimationDefinition;
 import net.minecraft.world.entity.AnimationState;
 
 public class ReversibleAnimationState extends AnimationState {
@@ -30,6 +31,25 @@ public class ReversibleAnimationState extends AnimationState {
             super.updateTime(pAgeInTicks, -pSpeed);
         } else {
             super.updateTime(pAgeInTicks, pSpeed);
+        }
+    }
+
+    public void animateBackAndForth(boolean condition, int tickCount, long animationMillisecondsLong){
+        if (condition) {
+            if (this.getAccumulatedTime() >= animationMillisecondsLong) {
+                this.pause();
+            } else {
+                this.unpause();
+                this.setReverse(false);
+                this.startIfStopped(tickCount);
+            }
+        } else {
+            if (this.getAccumulatedTime() >= 0) {
+                this.setReverse(true);
+                this.unpause();
+            } else {
+                this.pause();
+            }
         }
     }
 }

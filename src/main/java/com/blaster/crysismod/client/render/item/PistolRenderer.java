@@ -7,6 +7,7 @@ import com.blaster.crysismod.client.animations.ReversibleAnimationState;
 import com.blaster.crysismod.client.model.item.PistolModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -25,7 +26,11 @@ public class PistolRenderer extends CustomItemRenderer {
     public int tickCount;
 
     private final PistolModel model = new PistolModel();
+    public final AnimationState idle = new AnimationState();
     public final AnimationState fire = new AnimationState();
+    public final ReversibleAnimationState aim = new ReversibleAnimationState();
+
+
     public final AnimationState reload = new AnimationState();
     public final AnimationState rise = new AnimationState();
     public final ReversibleAnimationState startMoving = new ReversibleAnimationState();
@@ -56,15 +61,19 @@ public class PistolRenderer extends CustomItemRenderer {
 
     @Override
     public boolean preRender(@Nullable LivingEntity pEntity, ItemStack pItemStack, ItemDisplayContext pDisplayContext, PoseStack pPoseStack, MultiBufferSource pBuffer, int pPackedLight, int pPackedOverlay) {
-        if (pEntity != null) {
+        boolean firstPerson = Minecraft.getInstance().options.getCameraType() == CameraType.FIRST_PERSON && Minecraft.getInstance().player == pEntity;
+        if (firstPerson) {
+            if (pEntity != null) {
 
-            this.tickCount = pEntity.tickCount;
-            this.updateAnimations(pItemStack, pEntity);
+                this.tickCount = pEntity.tickCount;
+                this.updateAnimations(pItemStack, pEntity);
 
+            }
+
+            model.setupAnim(this, pItemStack, pEntity);
         }
 
-        model.setupAnim(this, pItemStack, pEntity);
-        model.renderToBuffer(pPoseStack, pBuffer.getBuffer(RenderType.entitySolid(PistolRenderer.TEXTURE_LOCATION)), pPackedLight, pPackedOverlay, 1.0f, 1.0f, 1.0f, 1.0f);
+        model.renderToBuffer(pPoseStack, firstPerson, pBuffer.getBuffer(RenderType.entitySolid(PistolRenderer.TEXTURE_LOCATION)), pPackedLight, pPackedOverlay, 1.0f, 1.0f, 1.0f, 1.0f);
 
         return true;
     }
@@ -84,6 +93,7 @@ public class PistolRenderer extends CustomItemRenderer {
     }
 
     private void updateAnimations(ItemStack pItemStack, LivingEntity pEntity) {
+        idle.startIfStopped(this.tickCount);
         if (riseState == PistolRenderer.RiseState.Risen)
             this.updateAnimationsWhenRisen(pItemStack, pEntity);
         else if (riseState == PistolRenderer.RiseState.None)
@@ -103,6 +113,7 @@ public class PistolRenderer extends CustomItemRenderer {
     }
 
     private void updateAnimationsWhenRisen(ItemStack pItemStack, LivingEntity pEntity) {
+        aim.animateBackAndForth(Minecraft.getInstance().options.keyUse.isDown(), this.tickCount, (long) (PistolAnimations.Aim.lengthInSeconds() * 1000));
         if (pEntity.getItemInHand(this.hand).getItem() != pItemStack.getItem()) {
             this.riseState = PistolRenderer.RiseState.None;
         }

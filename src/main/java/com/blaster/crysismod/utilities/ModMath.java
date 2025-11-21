@@ -2,6 +2,7 @@ package com.blaster.crysismod.utilities;
 
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 
 import java.awt.*;
 
@@ -9,9 +10,14 @@ public class ModMath {
     private static final double[] sin = new double[360]; private static boolean sinIsLoaded = false;
     private static final double[] cos = new double[360]; private static boolean cosIsLoaded = false;
     private static final double[] tan = new double[360]; private static boolean tanIsLoaded = false;
-    public static final Vec3 upVector3 = new Vec3(0, 1, 0);
-    public static final Vec2 upVector2 = new Vec2(0, 1);
 
+    public static class Vectors {
+        public static final Vec3 UP_VEC3 = new Vec3(0, 1, 0);
+        public static final Vec2 UP_VEC2 = new Vec2(0, 1);
+
+        public static final Vector3f HALF = new Vector3f(0.5f);
+        public static final Vector3f NEGATIVE_HALF = new Vector3f(-0.5f);
+    }
     public static float Increment(float sourceNumber, float endValue, float speed) {
         if (sourceNumber < endValue) {
             sourceNumber += speed;
@@ -101,10 +107,11 @@ public class ModMath {
         return rotateCoordinate(coordinate, degrees, 0, 0);
     }
 
+    @SuppressWarnings("All")
     public static int rotateXCoordinateAroundOrigin(int x, int y, int  degrees) {
         return (int) ((cos(degrees) * (x)) + -(sin(degrees) * (y)));
     }
-
+    @SuppressWarnings("All")
     public static int rotateYCoordinateAroundOrigin(int x, int y, int  degrees) {
         return (int) ((sin(degrees) * (x)) + (cos(degrees) * (y)));
     }

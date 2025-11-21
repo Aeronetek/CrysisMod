@@ -54,6 +54,9 @@ public abstract class PlayerRendererMixin {
     @Inject(method = "renderHand", at = @At("HEAD"), cancellable = true)
     public void renderHand(PoseStack pPoseStack, MultiBufferSource pBuffer, int pCombinedLight, AbstractClientPlayer pPlayer, ModelPart pRendererArm, ModelPart pRendererArmwear, CallbackInfo ci){
 
+        pRendererArm.zRot = 0.0F; // Deleteme
+        pRendererArm.yRot = 0.0F;
+
         PlayerAnimationStates states = PlayerAnimationStates.get(pPlayer);
         // if we are not animating the hands then lets just render the arm normally but using the nanosuit model
         if (!states.hasActiveAnimation()) {
