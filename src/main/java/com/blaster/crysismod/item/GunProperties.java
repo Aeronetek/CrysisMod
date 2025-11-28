@@ -1,5 +1,6 @@
 package com.blaster.crysismod.item;
 
+import com.blaster.crysismod.item.interfaces.ICustomRenderer;
 import com.blaster.crysismod.sound.ModSounds;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.Item;
@@ -118,5 +119,6 @@ public class GunProperties extends Item.Properties {
     public float getRecoil() {
         return recoil;
     }
+
 }
 

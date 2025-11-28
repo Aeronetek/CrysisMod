@@ -76,7 +76,7 @@ public class ModItems {
                     .type(GunProperties.GunType.SNIPER)
                     .stacksTo(1)));
     public static final RegistryObject<Item> SCAR = ITEMS.register("scar",
-            () -> new RapidFireGunItem((GunProperties) new GunProperties()
+            () -> new ScarItem((GunProperties) new GunProperties()
                     .gunDamage(1.85f)
                     .critDamage(2f)
                     .fallTime(40)
@@ -91,7 +91,7 @@ public class ModItems {
                     .type(GunProperties.GunType.RIFLE)
                     .stacksTo(1)));
     public static final RegistryObject<Item> FY71 = ITEMS.register("fy71",
-            () -> new RapidFireGunItem((GunProperties) new GunProperties()
+            () -> new Fy71Item((GunProperties) new GunProperties()
                     .gunDamage(1.75f)
                     .critDamage(2f)
                     .fallTime(40)

@@ -109,9 +109,11 @@ public class PredatorBowRenderer extends CustomItemRenderer {
             if (fire.isStarted())
                 fire.stop();
             draw.startIfStopped(tickCount);
+            model.arrow.visible = false;
         } else if (draw.isStarted()) {
             draw.stop();
             fire.start(tickCount);
+            model.arrow.visible = false;
         }
 
         if (pEntity.zza > 0 && pEntity.fallDistance < 3 && !pEntity.onClimbable() && !pEntity.isShiftKeyDown()) {

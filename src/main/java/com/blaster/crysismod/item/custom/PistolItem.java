@@ -20,7 +20,6 @@ import java.util.function.Consumer;
 
 public class PistolItem extends GunItem implements IModeSwitchable, IRenderable {
 
-
     public PistolItem(GunProperties properties) {
         super(properties);
     }

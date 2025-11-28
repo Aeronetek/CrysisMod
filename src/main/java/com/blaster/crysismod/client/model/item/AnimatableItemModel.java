@@ -20,14 +20,24 @@ public class AnimatableItemModel<T extends CustomItemRenderer> extends Hierarchi
     public final ModelPart leftarm;
     public final float scale;
     public final float inverseScale;
-    public final Vector3f offsetScale = new Vector3f(0.0f);
 
     // - Parameters
     //   - location: The Layer location your createBodyLayer() method is registered with in your forge events
     //   - rightArmName: The name of the right arm (the right arm must exist and must be a child of the root. It must be precisely to scale with the regular players arm more on that later)
     //   - leftArmName: The name of the left arm (the left arm must exist and must be a child of the root. It must be precisely to scale with the regular players arm more on that later)
     //   - scale: the scale at which you made your model bigger than the player's regular model
-    // TODO: explain all the things nessecary for proper arm placment here...
+    /*
+        When you create your new model you must create two ModelParts left arm and right arm.
+        These two parts will correspond exactly to the players arms and the players arms will be rendered on top of these two pieces
+        These two pieces will be made invisible automatically
+        When you create these two pieces you must be careful to follow these rules:
+         - the arms must be (4 x 12 x 4) * scale in size
+         - the pivot point must be at (6.625 x 12 x 0) * scale
+         - the left arm must be at (x = -8 * scale), y = (12 - 12 * scale), z = -2 * scale
+         - the right arm must be at (x = 4 * scale), y = (12 - 12 * scale), z = -2 * scale
+        When all of these rules are followed and the 'scale' parameter passed to the constructor is correctly the multiplier that was used for designing the arms,
+        then your arms will appear in the right place
+    */
     AnimatableItemModel(ModelLayerLocation location, String rightArmName, String leftArmName, float scale) {
         this.root = Minecraft.getInstance().getEntityModels().bakeLayer(location);
 
@@ -93,5 +103,29 @@ public class AnimatableItemModel<T extends CustomItemRenderer> extends Hierarchi
     @Deprecated(since = "setupAnim(Entity, float, float, float, float, float) is not allowed to be called on an AnimatableItemModel, call setupAnim(T, ItemStack, Entity) instead")
     public final void setupAnim(@NotNull Entity pEntity, float pLimbSwing, float pLimbSwingAmount, float pAgeInTicks, float pNetHeadYaw, float pHeadPitch) {
         CrysisMod.LOGGER.error("setupAnim(Entity, float, float, float, float, float) is not allowed to be called on an AnimatableItemModel, call setupAnim(T, ItemStack, Entity) instead");
+    }
+
+    protected void debugRotations() {
+        if (Minecraft.getInstance().options.keyUp.isDown()) {
+            rightarm.xRot += 0.05f;
+            leftarm.xRot += 0.05f;
+        } else {
+            rightarm.xRot = 0;
+            leftarm.xRot = 0;
+        }
+        if (Minecraft.getInstance().options.keyDown.isDown()) {
+            rightarm.yRot += 0.05f;
+            leftarm.yRot += 0.05f;
+        } else {
+            rightarm.yRot = 0;
+            leftarm.yRot = 0;
+        }
+        if (Minecraft.getInstance().options.keyLeft.isDown() || Minecraft.getInstance().options.keyRight.isDown()) {
+            rightarm.zRot += 0.05f;
+            leftarm.zRot += 0.05f;
+        } else {
+            rightarm.zRot = 0;
+            leftarm.zRot = 0;
+        }
     }
 }

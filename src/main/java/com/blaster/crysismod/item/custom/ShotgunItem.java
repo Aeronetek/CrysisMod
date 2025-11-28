@@ -1,17 +1,23 @@
 package com.blaster.crysismod.item.custom;
 
+import com.blaster.crysismod.client.render.item.CustomItemRenderer;
+import com.blaster.crysismod.client.render.item.ShotgunRenderer;
 import com.blaster.crysismod.entity.projectile.AbstractModProjectile;
 import com.blaster.crysismod.item.GunProperties;
+import com.blaster.crysismod.item.interfaces.ICustomRenderer;
 import com.blaster.crysismod.item.interfaces.IModeSwitchable;
+import com.blaster.crysismod.item.interfaces.IRenderable;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Random;
+import java.util.function.Consumer;
 
 
-public class ShotgunItem extends GunItem implements IModeSwitchable {
+public class ShotgunItem extends GunItem implements IModeSwitchable, IRenderable {
     public int spread = 10, spreadOrigin = -10;
 
     Random random = new Random();
@@ -51,5 +57,16 @@ public class ShotgunItem extends GunItem implements IModeSwitchable {
                 level.addFreshEntity(bullet);
             }
         }
+    }
+
+    @Override
+    public void initializeRenderer(Consumer<ICustomRenderer> consumer) {
+        consumer.accept(new ICustomRenderer() {
+            final ShotgunRenderer renderer = new ShotgunRenderer();
+            @Override
+            public @NotNull CustomItemRenderer getCustomRenderer() {
+                return renderer;
+            }
+        });
     }
 }

@@ -26,124 +26,134 @@ import java.awt.*;
 public class SoldierModel<T extends Soldier> extends HierarchicalModel<T> implements ArmedModel {
     // This layer location should be baked with EntityRendererProvider.Context in the entity renderer and passed into this model's constructor
     public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(new ResourceLocation(CrysisMod.MODID, "soldier"), "main");
-
     private final ModelPart Root;
     private final ModelPart Soldier;
     private final ModelPart Body;
-    private final ModelPart Head;
+    private final ModelPart BackPack;
     private final ModelPart RightArm;
-    private final ModelPart RightArmLower;
+    private final ModelPart Gun;
     private final ModelPart LeftArm;
-    private final ModelPart LeftArmLower;
+    private final ModelPart HeadRotator;
+    private final ModelPart Head;
+    private final ModelPart Eyes;
+    private final ModelPart EyeLids;
+    private final ModelPart LeftEyeLid;
+    private final ModelPart RightEyeLid;
     private final ModelPart RightLeg;
-    private final ModelPart RightLegLower;
     private final ModelPart LeftLeg;
-    private final ModelPart LeftLegLower;
 
-    public SoldierModel(ModelPart root) {
-        this.Root = root.getChild("Root");
-        this.Soldier = Root.getChild("Soldier");
-        this.Body = Soldier.getChild("Body");
-        this.RightArm = Body.getChild("RightArm");
-        this.RightArmLower = RightArm.getChild("RightArmLower");
-        this.LeftArm = Body.getChild("LeftArm");
-        this.LeftArmLower = LeftArm.getChild("LeftArmLower");
-        this.RightLeg = Soldier.getChild("RightLeg");
-        this.RightLegLower = RightLeg.getChild("RightLegLower");
-        this.LeftLeg = Soldier.getChild("LeftLeg");
-        this.LeftLegLower = LeftLeg.getChild("LeftLegLower");
-        this.Head = Body.getChild("Head");
+    public SoldierModel() {
+        this.Root = Minecraft.getInstance().getEntityModels().bakeLayer(SoldierModel.LAYER_LOCATION).getChild("Root");
+        this.Soldier = this.Root.getChild("Soldier");
+        this.Body = this.Soldier.getChild("Body");
+        this.BackPack = this.Body.getChild("BackPack");
+        this.RightArm = this.Body.getChild("RightArm");
+        this.Gun = this.RightArm.getChild("Gun");
+        this.LeftArm = this.Body.getChild("LeftArm");
+        this.HeadRotator = this.Body.getChild("HeadRotator");
+        this.Head = this.HeadRotator.getChild("Head");
+        this.Eyes = this.Head.getChild("Eyes");
+        this.EyeLids = this.Head.getChild("EyeLids");
+        this.LeftEyeLid = this.EyeLids.getChild("LeftEyeLid");
+        this.RightEyeLid = this.EyeLids.getChild("RightEyeLid");
+        this.RightLeg = this.Soldier.getChild("RightLeg");
+        this.LeftLeg = this.Soldier.getChild("LeftLeg");
     }
 
-    @SuppressWarnings("unused")
-	public static LayerDefinition createBodyLayer() {
+    public static LayerDefinition createBodyLayer() {
         MeshDefinition meshdefinition = new MeshDefinition();
         PartDefinition partdefinition = meshdefinition.getRoot();
 
         PartDefinition Root = partdefinition.addOrReplaceChild("Root", CubeListBuilder.create(), PartPose.offset(0.0F, 24.0F, 0.0F));
 
-        PartDefinition Soldier = Root.addOrReplaceChild("Soldier", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, -0.5F));
+        PartDefinition Soldier = Root.addOrReplaceChild("Soldier", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, 0.0F));
 
-        PartDefinition LeftLeg = Soldier.addOrReplaceChild("LeftLeg", CubeListBuilder.create().texOffs(16, 48).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offset(1.9F, -11.5832F, 0.2081F));
+        PartDefinition Body = Soldier.addOrReplaceChild("Body", CubeListBuilder.create().texOffs(16, 16).addBox(-4.0F, -12.0F, -2.0F, 8.0F, 12.0F, 4.0F, new CubeDeformation(0.0F))
+                .texOffs(16, 32).addBox(-4.0F, -12.0F, -2.0F, 8.0F, 12.0F, 4.0F, new CubeDeformation(0.25F)), PartPose.offset(0.0F, -12.0F, 0.0F));
 
-        PartDefinition LeftLegLower = LeftLeg.addOrReplaceChild("LeftLegLower", CubeListBuilder.create().texOffs(0, 53).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 7.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 5.0F, 0.0F));
+        PartDefinition BackPack = Body.addOrReplaceChild("BackPack", CubeListBuilder.create().texOffs(64, 16).addBox(-3.5F, -1.0F, 0.25F, 7.0F, 5.0F, 3.0F, new CubeDeformation(0.0F))
+                .texOffs(82, 23).addBox(-4.0F, 1.0F, 0.75F, 1.0F, 3.0F, 2.0F, new CubeDeformation(0.0F))
+                .texOffs(89, 19).addBox(3.0F, 1.0F, 0.75F, 1.0F, 3.0F, 2.0F, new CubeDeformation(0.0F))
+                .texOffs(89, 29).addBox(-3.25F, 1.0F, 3.25F, 2.0F, 3.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(88, 24).addBox(1.25F, 1.0F, 3.25F, 2.0F, 3.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(62, 24).addBox(-4.0F, 4.0F, 0.25F, 8.0F, 5.0F, 4.0F, new CubeDeformation(0.0F))
+                .texOffs(80, 33).addBox(-0.5F, 1.0F, 2.75F, 1.0F, 2.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, -10.0F, 1.75F));
 
-        PartDefinition Body = Soldier.addOrReplaceChild("Body", CubeListBuilder.create().texOffs(16, 16).addBox(-4.0F, -11.5832F, -1.2919F, 8.0F, 12.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, -12.0F, -0.5F));
+        PartDefinition RightArm = Body.addOrReplaceChild("RightArm", CubeListBuilder.create(), PartPose.offset(-5.0F, -9.5F, 0.0F));
 
-        PartDefinition Head = Body.addOrReplaceChild("Head", CubeListBuilder.create().texOffs(0, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, -11.5832F, 0.7081F));
+        PartDefinition RightArmLayer_r1 = RightArm.addOrReplaceChild("RightArmLayer_r1", CubeListBuilder.create().texOffs(40, 32).addBox(-4.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F, new CubeDeformation(0.25F))
+                .texOffs(40, 16).addBox(-4.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0873F));
 
-        PartDefinition EyeLids = Head.addOrReplaceChild("EyeLids", CubeListBuilder.create(), PartPose.offset(0.0F, -5.0F, 0.0F));
+        PartDefinition Gun = RightArm.addOrReplaceChild("Gun", CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, -1.0F, -1.0F, 2.0F, 2.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offset(-2.0F, 7.0F, 0.0F));
 
-        PartDefinition RightEyeLid = EyeLids.addOrReplaceChild("RightEyeLid", CubeListBuilder.create().texOffs(0, 0).addBox(-0.51F, 0.25F, -4.0081F, 2.0F, 1.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offset(-2.5F, -0.25F, 0.0F));
+        PartDefinition LeftArm = Body.addOrReplaceChild("LeftArm", CubeListBuilder.create(), PartPose.offset(5.0F, -9.5F, 0.0F));
 
-        PartDefinition LeftEyeLid = EyeLids.addOrReplaceChild("LeftEyeLid", CubeListBuilder.create().texOffs(0, 0).addBox(-1.26F, 0.0F, -4.0081F, 2.0F, 1.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offset(2.25F, 0.0F, 0.0F));
+        PartDefinition LeftArmLayer_r1 = LeftArm.addOrReplaceChild("LeftArmLayer_r1", CubeListBuilder.create().texOffs(48, 48).addBox(0.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F, new CubeDeformation(0.25F))
+                .texOffs(32, 48).addBox(0.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-1.0F, 0.0F, 0.0F, 0.0F, 0.0F, -0.0873F));
 
-        PartDefinition RightArm = Body.addOrReplaceChild("RightArm", CubeListBuilder.create().texOffs(40, 16).addBox(-3.0F, -2.0F, -2.0F, 4.0F, 6.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offset(-5.0F, -9.5832F, 0.7081F));
+        PartDefinition HeadRotator = Body.addOrReplaceChild("HeadRotator", CubeListBuilder.create(), PartPose.offset(0.0F, -12.0F, 0.0F));
 
-        PartDefinition RightArmLower = RightArm.addOrReplaceChild("RightArmLower", CubeListBuilder.create().texOffs(40, 26).addBox(-2.0F, 0.0F, -4.0F, 4.0F, 6.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offset(-1.0F, 4.0F, 2.0F));
+        PartDefinition Head = HeadRotator.addOrReplaceChild("Head", CubeListBuilder.create().texOffs(0, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, new CubeDeformation(0.0F))
+                .texOffs(32, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, new CubeDeformation(0.5F))
+                .texOffs(64, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, new CubeDeformation(-0.1F)), PartPose.offset(0.0F, 0.0F, 0.0F));
 
-        PartDefinition bone = RightArmLower.addOrReplaceChild("bone", CubeListBuilder.create(), PartPose.offset(6.0F, 18.0F, -2.0F));
+        PartDefinition Eyes = Head.addOrReplaceChild("Eyes", CubeListBuilder.create().texOffs(1, 0).addBox(1.25F, -0.5F, -0.99F, 1.0F, 1.0F, 2.0F, new CubeDeformation(0.0F))
+                .texOffs(1, 0).addBox(-2.25F, -0.5F, -0.99F, 1.0F, 1.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, -3.5F, -2.98F));
 
-        PartDefinition LeftArm = Body.addOrReplaceChild("LeftArm", CubeListBuilder.create().texOffs(32, 43).addBox(-1.0F, -2.0F, -2.0F, 4.0F, 6.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offset(5.0F, -9.5832F, 0.7081F));
+        PartDefinition EyeLids = Head.addOrReplaceChild("EyeLids", CubeListBuilder.create(), PartPose.offset(0.0F, -5.0F, -2.98F));
 
-        PartDefinition LeftArmLower = LeftArm.addOrReplaceChild("LeftArmLower", CubeListBuilder.create().texOffs(32, 53).addBox(-2.0F, 0.0F, -4.0F, 4.0F, 6.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offset(1.0F, 4.0F, 2.0F));
+        PartDefinition LeftEyeLid = EyeLids.addOrReplaceChild("LeftEyeLid", CubeListBuilder.create().texOffs(16, 0).addBox(-1.0F, -1.0F, -1.0F, 2.0F, 2.0F, 2.0F, new CubeDeformation(0.001F)), PartPose.offset(2.0F, 0.0F, 0.0F));
 
-        PartDefinition RightLeg = Soldier.addOrReplaceChild("RightLeg", CubeListBuilder.create().texOffs(0, 16).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offset(-1.9F, -11.5832F, 0.2081F));
+        PartDefinition RightEyeLid = EyeLids.addOrReplaceChild("RightEyeLid", CubeListBuilder.create().texOffs(16, 0).addBox(-1.0F, -1.0F, -1.0F, 2.0F, 2.0F, 2.0F, new CubeDeformation(0.001F)), PartPose.offset(-2.0F, 0.0F, 0.0F));
 
-        PartDefinition RightLegLower = RightLeg.addOrReplaceChild("RightLegLower", CubeListBuilder.create().texOffs(0, 53).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 7.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 5.0F, 0.0F));
+        PartDefinition RightLeg = Soldier.addOrReplaceChild("RightLeg", CubeListBuilder.create(), PartPose.offset(-1.9F, -12.0F, 0.0F));
 
-        return LayerDefinition.create(meshdefinition, 64, 64);
+        PartDefinition RightLegLayer_r1 = RightLeg.addOrReplaceChild("RightLegLayer_r1", CubeListBuilder.create().texOffs(0, 32).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, new CubeDeformation(0.25F))
+                .texOffs(0, 16).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-0.25F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0436F));
+
+        PartDefinition LeftLeg = Soldier.addOrReplaceChild("LeftLeg", CubeListBuilder.create(), PartPose.offset(1.9F, -12.0F, 0.0F));
+
+        PartDefinition LeftLegLayer_r1 = LeftLeg.addOrReplaceChild("LeftLegLayer_r1", CubeListBuilder.create().texOffs(0, 48).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, new CubeDeformation(0.25F))
+                .texOffs(16, 48).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.25F, 0.0F, 0.0F, 0.0F, 0.0F, -0.0436F));
+
+        return LayerDefinition.create(meshdefinition, 128, 128);
     }
 
     @Override
-    public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+    public void setupAnim(Soldier entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         this.root().getAllParts().forEach(ModelPart::resetPose);
         if (entity.isDeadOrDying()) {
-            this.animate(entity.death1, SoldierAnimations.Die, ageInTicks);
-            this.animate(entity.death2, SoldierAnimations.OtherDie, ageInTicks);
-            this.animate(entity.death3, SoldierAnimations.Kersplut, ageInTicks);
+            this.animate(entity.death, SoldierAnimations.DEATHS[entity.deathAnimationIndex], ageInTicks);
         } else {
 
             if (entity.getTarget() == null)
-                this.animateWalk(SoldierAnimations.Walk, limbSwing, limbSwingAmount, 2.0f, 2.0f);
+                this.animateWalk(SoldierAnimations.WALK, limbSwing, limbSwingAmount, 4.0f, 2.0f);
             else
-                this.animateWalk(SoldierAnimations.run, limbSwing, limbSwingAmount, 2.0f, 2.0f);
+                this.animateWalk(SoldierAnimations.GUN_WALK, limbSwing, limbSwingAmount, 2.0f, 2.0f);
 
-            this.animate(entity.lookLeftState, SoldierAnimations.randomLookAround2, ageInTicks);
-            this.animate(entity.lookRightState, SoldierAnimations.randomLookAround, ageInTicks);
-
-            if (entity.punchState.isStarted()) {
-                this.animate(entity.punchState, SoldierAnimations.punch, ageInTicks);
-            } else {
-                if (entity.getMainHandItem().getItem() instanceof GunItem item) {
-                    if (item.isPistol()) {
-                        this.animate(entity.shootState, SoldierAnimations.PewPew, ageInTicks);
-                        this.animate(entity.scopeUpState, SoldierAnimations.AimRifle, ageInTicks);
-                        this.animate(entity.scopeDownState, SoldierAnimations.UnAimRifle, ageInTicks);
-                    } else if (item.isRifle() || item.isSniper()) {
-                        this.animate(entity.shootState, SoldierAnimations.RiflePewPew, ageInTicks);
-                        this.animate(entity.scopeUpState, SoldierAnimations.AimRifle, ageInTicks);
-                        this.animate(entity.scopeDownState, SoldierAnimations.UnAimRifle, ageInTicks);
-                    } else if (item.isMachineGun()) {
-                        this.animate(entity.shootState, SoldierAnimations.FireMachineGun, ageInTicks);
-                        this.animate(entity.scopeUpState, SoldierAnimations.AimMachineGun, ageInTicks);
-                        this.animate(entity.scopeDownState, SoldierAnimations.UnAimMachineGun, ageInTicks);
-                    } else if (item.isMissileLauncher()) {
-                        this.animate(entity.shootState, SoldierAnimations.FireMissleLauncher, ageInTicks);
-                        this.animate(entity.scopeUpState, SoldierAnimations.AimMissleLauncher, ageInTicks);
-                        this.animate(entity.scopeDownState, SoldierAnimations.UnAimMissleLauncher, ageInTicks);
-                    }
+            this.animate(entity.punchState, SoldierAnimations.MELEE_WITH_GUN, ageInTicks);
+            if (entity.getMainHandItem().getItem() instanceof GunItem item) {
+                if (item.isMachineGun()) {
+                    this.animate(entity.shootState, SoldierAnimations.MINIGUN_FIRE, ageInTicks);
+                    this.animate(entity.scopeUpState, SoldierAnimations.MINIGUN_POSE, ageInTicks);
+                    entity.scopeUpState.clamp((long) (SoldierAnimations.MINIGUN_POSE.lengthInSeconds() * 1000));
+                } else if (item.isMissileLauncher()) {
+                    this.animate(entity.shootState, SoldierAnimations.FIRE, ageInTicks);
+                    this.animate(entity.scopeUpState, SoldierAnimations.GUN_POSE, ageInTicks);
+                    entity.scopeUpState.clamp((long) (SoldierAnimations.GUN_POSE.lengthInSeconds() * 1000));
+                } else {
+                    this.animate(entity.shootState, SoldierAnimations.FIRE, ageInTicks);
+                    this.animate(entity.scopeUpState, SoldierAnimations.GUN_POSE, ageInTicks);
+                    entity.scopeUpState.clamp((long) (SoldierAnimations.GUN_POSE.lengthInSeconds() * 1000));
                 }
             }
 
-            this.animate(entity.startCancelingDownloadState, SoldierAnimations.CancelDownload, ageInTicks);
-            this.animate(entity.keepCancelingDownloadState, SoldierAnimations.KeepCancelingDownload, ageInTicks);
-            this.animate(entity.stopCancelingDownloadState, SoldierAnimations.FinishDownloadCancel, ageInTicks);
-            
-            if (!entity.lookLeftState.isStarted() && !entity.lookRightState.isStarted()) {
-                this.Head.yRot = (float) Math.toRadians(netHeadYaw);
-                this.Head.xRot = (float) Math.toRadians(headPitch);
-            }
+            this.animate(entity.startCancelingDownloadState, SoldierAnimations.DEATH, ageInTicks);
+            this.animate(entity.keepCancelingDownloadState, SoldierAnimations.DEATH_FALL_OVER, ageInTicks);
+            this.animate(entity.stopCancelingDownloadState, SoldierAnimations.DEATH, ageInTicks);
+
+            this.Head.yRot = (float) Math.toRadians(netHeadYaw);
+            this.Head.xRot = (float) Math.toRadians(headPitch);
         }
     }
 
@@ -163,7 +173,6 @@ public class SoldierModel<T extends Soldier> extends HierarchicalModel<T> implem
         this.Soldier.translateAndRotate(stack);
         this.Body.translateAndRotate(stack);
         this.RightArm.translateAndRotate(stack);
-        this.RightArmLower.translateAndRotate(stack);
-        stack.translate(0.15, -0.15, -0.15);
+        stack.translate(0.0f, -0.15, 0.0f);
     }
 }

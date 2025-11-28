@@ -34,6 +34,13 @@ public class ReversibleAnimationState extends AnimationState {
         }
     }
 
+    public void clamp(long animationMillisecondsLong) {
+        if (this.getAccumulatedTime() >= animationMillisecondsLong && !reverse)
+            this.pause();
+        else if (this.getAccumulatedTime() <= 0 && reverse)
+            this.pause();
+    }
+
     public void animateBackAndForth(boolean condition, int tickCount, long animationMillisecondsLong){
         if (condition) {
             if (this.getAccumulatedTime() >= animationMillisecondsLong) {

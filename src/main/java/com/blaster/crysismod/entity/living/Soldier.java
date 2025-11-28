@@ -1,6 +1,7 @@
 package com.blaster.crysismod.entity.living;
 
 import com.blaster.crysismod.CrysisMod;
+import com.blaster.crysismod.client.animations.ReversibleAnimationState;
 import com.blaster.crysismod.client.animations.SoldierAnimations;
 import com.blaster.crysismod.entity.Navigations.OpenDoorNavigation;
 import com.blaster.crysismod.entity.ai.RangedGunAttackGoal;
@@ -68,23 +69,16 @@ public class Soldier extends Monster {
 
     private float targetPosCoolDown = 0;
 
-    // random look around
-    private int randomLookTimer = 0;
-    private static final int MaxRandomLookTimer = 100;
+    public int deathAnimationIndex = 0;
 
     public final AnimationState // ->
             punchState = new AnimationState(),
-            death1 = new AnimationState(),
-            death2 = new AnimationState(),
-            death3 = new AnimationState(),
-            lookLeftState = new AnimationState(),
-            lookRightState = new AnimationState(),
-            scopeUpState = new AnimationState(),
-            scopeDownState = new AnimationState(),
+            death = new AnimationState(),
             shootState = new AnimationState(),
             startCancelingDownloadState = new AnimationState(),
             keepCancelingDownloadState = new AnimationState(),
             stopCancelingDownloadState = new AnimationState();
+    public final ReversibleAnimationState scopeUpState = new ReversibleAnimationState();
 
     public static final byte // ->
             PUNCH_ANIMATION_FLAG = -128,
@@ -92,7 +86,6 @@ public class Soldier extends Monster {
             SCOPE_UP_ANIMATION_FLAG = -126,
             SCOPE_DOWN_ANIMATION_FLAG = -125,
             DEATH_ANIMATION_FLAG = -120,
-            LOOK_ANIMATION_FLAG = -119,
             START_CANCELING_DOWNLOAD_FLAG = -118,
             STOP_CANCELING_DOWNLOAD_FLAG = -117;
 
@@ -145,43 +138,27 @@ public class Soldier extends Monster {
                 punching = true;
             }
             case SHOOT_ANIMATION_FLAG -> {
-                scopeUpState.stop();
                 shootState.start(this.tickCount);
             }
             case SCOPE_UP_ANIMATION_FLAG -> {
-                if (!scopeUpState.isStarted()) {
+                if (!isScoped) {
                     isScoped = true;
-                    scopeUpState.start(this.tickCount);
+                    scopeUpState.setReverse(false);
+                    scopeUpState.startIfStopped(this.tickCount);
+                    scopeUpState.unpause();
                     shootState.stop();
-                    scopeDownState.stop();
                 }
             }
             case SCOPE_DOWN_ANIMATION_FLAG -> {
-                if (!scopeDownState.isStarted()) {
+                if (isScoped) {
+                    scopeUpState.setReverse(true);
+                    scopeUpState.unpause();
                     isScoped = false;
-                    scopeUpState.stop();
-                    shootState.stop();
-                    scopeDownState.start(this.tickCount);
                 }
             }
             case DEATH_ANIMATION_FLAG -> {
-                int choice = random.nextInt(3);
-                switch (choice) {
-                    case 0 -> death1.start(this.tickCount);
-                    case 1 -> death2.start(this.tickCount);
-                    case 2 -> death3.start(this.tickCount);
-                }
-            }
-            case LOOK_ANIMATION_FLAG -> {
-                int choice = random.nextInt(2);
-                switch (choice) {
-                    case 0 -> {
-                        lookLeftState.start(this.tickCount);
-                    }
-                    case 1 -> {
-                        lookRightState.start(this.tickCount);
-                    }
-                }
+                this.deathAnimationIndex = random.nextInt(2);
+                death.start(this.tickCount);
             }
             case START_CANCELING_DOWNLOAD_FLAG -> {
                 startCancelingDownloadState.start(this.tickCount);
@@ -231,8 +208,9 @@ public class Soldier extends Monster {
     }
 
     @Override
-    public boolean doHurtTarget(Entity pEntity) {
+    public boolean doHurtTarget(@NotNull Entity pEntity) {
         this.punching = false;
+        this.animatePunch();
         return super.doHurtTarget(pEntity);
     }
 
@@ -252,7 +230,8 @@ public class Soldier extends Monster {
 
     public void tickClient() {
         if (stoppingDownload && startCancelingDownloadState
-                .getAccumulatedTime() >= SoldierAnimations.CancelDownload.lengthInSeconds() * 1000) {
+                // TODO: add back cancel download animation
+                .getAccumulatedTime() >= SoldierAnimations.DEATH.lengthInSeconds() * 1000) {
             startCancelingDownloadState.stop();
             keepCancelingDownloadState.startIfStopped(this.tickCount);
         }
@@ -267,14 +246,12 @@ public class Soldier extends Monster {
     public void tickServer() {
         LivingEntity target = getTarget();
         if (target != null) {
-            this.aim(target);
-        } else { // getTarget() == null
-            randomLookTimer++;
-            if (randomLookTimer >= MaxRandomLookTimer) {
-                if (random.nextInt(10) < 3)
-                    animateLookAround();
-                randomLookTimer = 0;
+            if (target.isDeadOrDying()) {
+                this.animateScopeDown();
+            } else {
+                this.animateScopeUp();
             }
+            this.aim(target);
         }
         tickParachute();
     }
@@ -416,7 +393,7 @@ public class Soldier extends Monster {
             handleEntityEvent(SCOPE_UP_ANIMATION_FLAG);
             LogUtils.getLogger().error(
                     "Animations are meant to be run from the server but animateScopeUp() was called from the client");
-        } else if (getTarget() != null && distanceToSqr(getTarget()) < MELEE_DISTANCE_SQUARED) {
+        } else {
             level().broadcastEntityEvent(this, SCOPE_UP_ANIMATION_FLAG);
             isScoped = true;
         }
@@ -463,21 +440,6 @@ public class Soldier extends Monster {
                     "Animations are meant to be run from the server but animateDeath() was called from the client");
         } else {
             level().broadcastEntityEvent(this, DEATH_ANIMATION_FLAG);
-        }
-    }
-
-    public void animateLookAround() {
-        if (isNoAi())
-            return;
-        if (stoppingDownload)
-            return;
-        Level level = this.level();
-        if (level.isClientSide) {
-            handleEntityEvent(LOOK_ANIMATION_FLAG);
-            LogUtils.getLogger().error(
-                    "Animations are meant to be run from the server but animateLookAround() was called from the client");
-        } else {
-            level().broadcastEntityEvent(this, LOOK_ANIMATION_FLAG);
         }
     }
 

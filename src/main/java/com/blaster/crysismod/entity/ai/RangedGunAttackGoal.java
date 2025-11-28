@@ -66,9 +66,8 @@ public class RangedGunAttackGoal<T extends Soldier> extends Goal {
 	   public void stop() {
 	      super.stop();
 	      this.soldier.setAggressive(false);
-	      this.soldier.setTarget((LivingEntity)null);
+	      this.soldier.setTarget(null);
 	      this.seeTime = 0;
-	      this.soldier.animateScopeDown();
 	   }
 
 	   public boolean requiresUpdateEveryTick() {
@@ -81,64 +80,87 @@ public class RangedGunAttackGoal<T extends Soldier> extends Goal {
 	   public void tick() {
 	      LivingEntity livingentity = this.soldier.getTarget();
 	      if (livingentity != null) {
-			  if (soldier.hurtTime > 0 && this.gunState == GunState.READY_TO_ATTACK) {
-				  if (soldier.getRandom().nextInt(3) == 2) {
-					  this.attackCoolDown = (float) soldier.getRandom().nextInt(2, 3);
-					  this.gunState = GunState.WAITING;
-				  }
-			  }
-	         boolean hasLineOfSight = this.soldier.getSensing().hasLineOfSight(livingentity);
-	         boolean hasSeenTarget = this.seeTime > 0;
-	         if (hasLineOfSight != hasSeenTarget) {
-	            this.seeTime = 0;
-	         }
+              this.tickHurt();
 
-	         if (hasLineOfSight) {
-	            this.seeTime++;
-	         } else {
-	            this.seeTime--;
-	         }
+              boolean hasLineOfSight = this.soldier.getSensing().hasLineOfSight(livingentity); {
+                  this.tickSight(hasLineOfSight);
+              }
 
-	         double distanceSquareToTarget = this.soldier.distanceToSqr(livingentity);
-	         boolean cantSeeTarget = (distanceSquareToTarget > (double)this.attackRadiusSqr || this.seeTime < 5) && this.attackCoolDown == 0;
-	         if (cantSeeTarget) {
-	            --this.updatePathDelay;
-	            if (this.updatePathDelay <= 0) {
-	               this.soldier.getNavigation().moveTo(livingentity, this.canRun() ? this.speedModifier : this.speedModifier * 0.5D);
-	               this.updatePathDelay = PATHFINDING_DELAY_RANGE.sample(this.soldier.getRandom());
-	            }
-	         } else {
-	            this.updatePathDelay = 0;
-	            this.soldier.getNavigation().stop();
-	         }
+              double distanceSquareToTarget = this.soldier.distanceToSqr(livingentity);
+	          boolean cantSeeTarget = (distanceSquareToTarget > (double)this.attackRadiusSqr || this.seeTime < 5) && this.attackCoolDown == 0;
+	          if (cantSeeTarget) {
+                 --this.updatePathDelay;
+                 if (this.updatePathDelay <= 0) {
+                    this.soldier.getNavigation().moveTo(livingentity, this.canRun() ? this.speedModifier : this.speedModifier * 0.5D);
+                    this.updatePathDelay = PATHFINDING_DELAY_RANGE.sample(this.soldier.getRandom());
+                 }
+              } else {
+                  this.updatePathDelay = 0;
+                  this.soldier.getNavigation().stop();
+              }
 
 	         if (this.gunState == RangedGunAttackGoal.GunState.UNAWARE) {
-	            if (!cantSeeTarget) {
-	               this.soldier.animateScopeUp();
-	               this.gunState = RangedGunAttackGoal.GunState.NOTICING;
-	            }
-	         } else if (this.gunState == RangedGunAttackGoal.GunState.NOTICING) {
-	        	soldier.noticeEnemyTime += CrysisMod.getDelta();
-	        	if (soldier.noticeEnemyTime >= Soldier.SECONDS_TILL_NOTICE_ENEMY) {
-	        		this.gunState = RangedGunAttackGoal.GunState.WAITING;
-	        		soldier.noticeEnemyTime = 0;
-	        	}
-	         } else if (this.gunState == RangedGunAttackGoal.GunState.WAITING) {
-	            this.attackCoolDown -= CrysisMod.getDelta();
-	            if (this.attackCoolDown <= 0) {
-	               this.gunState = RangedGunAttackGoal.GunState.READY_TO_ATTACK;
-	            }
-	         } else if (this.gunState == RangedGunAttackGoal.GunState.READY_TO_ATTACK && hasLineOfSight) {
-	        	ItemStack stack = soldier.getMainHandItem();
-	        	if (stack.getItem() instanceof GunItem item) {
-	        		this.shoot(item);
-	        	}
-	         }
+                 this.tickUnaware(cantSeeTarget);
+             } else if (this.gunState == RangedGunAttackGoal.GunState.NOTICING) {
+                 this.tickNoticing();
+             } else if (this.gunState == RangedGunAttackGoal.GunState.WAITING) {
+                 this.tickWaiting();
+             } else if (this.gunState == RangedGunAttackGoal.GunState.READY_TO_ATTACK && hasLineOfSight) {
+                 this.tickReadyToAttack();
+             }
 	         
 	      }
 	   }
-	   
-	    private void shoot(GunItem item) {
+
+    private void tickHurt() {
+        if (soldier.hurtTime > 0 && this.gunState == GunState.READY_TO_ATTACK) {
+            if (soldier.getRandom().nextInt(3) == 2) {
+                this.attackCoolDown = (float) soldier.getRandom().nextInt(2, 3);
+                this.gunState = GunState.WAITING;
+            }
+        }
+    }
+
+    private void tickSight(boolean hasLineOfSight) {
+        boolean hasSeenTarget = this.seeTime > 0;
+        if (hasLineOfSight != hasSeenTarget) {
+           this.seeTime = 0;
+        }
+
+        if (hasLineOfSight) {
+           this.seeTime++;
+        } else {
+           this.seeTime--;
+        }
+    }
+
+    private void tickUnaware(boolean cantSeeTarget) {
+        if (!cantSeeTarget) {
+           this.gunState = GunState.NOTICING;
+        }
+    }
+    private void tickNoticing() {
+        soldier.noticeEnemyTime += (float) CrysisMod.getDelta();
+        if (soldier.noticeEnemyTime >= Soldier.SECONDS_TILL_NOTICE_ENEMY) {
+            this.gunState = GunState.WAITING;
+            soldier.noticeEnemyTime = 0;
+        }
+    }
+    private void tickWaiting() {
+        this.attackCoolDown -= (float) CrysisMod.getDelta();
+        if (this.attackCoolDown <= 0) {
+           this.gunState = GunState.READY_TO_ATTACK;
+        }
+    }
+    private void tickReadyToAttack() {
+        ItemStack stack = soldier.getMainHandItem();
+        if (stack.getItem() instanceof GunItem item) {
+            this.shoot(item);
+        }
+    }
+
+
+    private void shoot(GunItem item) {
             soldier.setYRot(soldier.yHeadRot);
 	    	RandomSource random = soldier.getRandom();
 	        if (soldier.ammo > 0 && soldier.getTarget() != null) {

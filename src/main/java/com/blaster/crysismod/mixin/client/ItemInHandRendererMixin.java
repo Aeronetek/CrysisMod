@@ -70,6 +70,10 @@ public abstract class ItemInHandRendererMixin {
     }
 
     private void PlayerArmForCustomItemRenderer(@NotNull AbstractClientPlayer player, @NotNull CustomItemRenderer renderer, PoseStack pPoseStack, MultiBufferSource pBuffer, int pCombinedLight){
+        if (renderer.rightArm == null)
+            return;
+        if (renderer.leftArm == null)
+            return;
         RenderSystem.setShaderTexture(0, player.getSkinTextureLocation());
         PlayerRenderer playerrenderer = (PlayerRenderer) minecraft.getEntityRenderDispatcher().getRenderer(player);
 
@@ -86,7 +90,7 @@ public abstract class ItemInHandRendererMixin {
         {
             pPoseStack.translate(rightArmX, rightArmY, rightArmZ);
 
-            pPoseStack.translate(-xOffset * 2, 0, 0);
+            pPoseStack.translate(-xOffset * renderer.scale, 0, 0);
             if (renderer.rightArm.xRot != 0.0F || renderer.rightArm.yRot != 0.0F || renderer.rightArm.zRot != 0.0F) {
                 pPoseStack.mulPose((new Quaternionf()).rotationZYX(renderer.rightArm.zRot, renderer.rightArm.yRot, renderer.rightArm.xRot));
             }
@@ -102,7 +106,7 @@ public abstract class ItemInHandRendererMixin {
         {
             pPoseStack.translate(leftArmX, leftArmY, leftArmZ);
 
-            pPoseStack.translate(xOffset * 2, 0, 0);
+            pPoseStack.translate(xOffset * renderer.scale, 0, 0);
             if (renderer.leftArm.xRot != 0.0F || renderer.leftArm.yRot != 0.0F || renderer.leftArm.zRot != 0.0F) {
                 pPoseStack.mulPose((new Quaternionf()).rotationZYX(renderer.leftArm.zRot, renderer.leftArm.yRot, renderer.leftArm.xRot));
             }

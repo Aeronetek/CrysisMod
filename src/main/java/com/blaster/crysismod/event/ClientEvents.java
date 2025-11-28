@@ -6,8 +6,7 @@ import com.blaster.crysismod.block.entity.ModBlockEntities;
 import com.blaster.crysismod.client.Data.PlayerData;
 import com.blaster.crysismod.client.hud.*;
 import com.blaster.crysismod.client.model.*;
-import com.blaster.crysismod.client.model.item.PistolModel;
-import com.blaster.crysismod.client.model.item.PredatorBowModel;
+import com.blaster.crysismod.client.model.item.*;
 import com.blaster.crysismod.client.render.block.RenderObjectsOnOneRowContainer;
 import com.blaster.crysismod.client.render.entity.dummy.AirStompEntityRenderer;
 import com.blaster.crysismod.client.render.entity.dummy.AwesomeExplosionDummyRenderer;
@@ -273,6 +272,9 @@ public class ClientEvents {
         public static void registerModels(EntityRenderersEvent.RegisterLayerDefinitions event) {
             event.registerLayerDefinition(PredatorBowModel.LAYER_LOCATION, PredatorBowModel::createBodyLayer);
             event.registerLayerDefinition(PistolModel.LAYER_LOCATION, PistolModel::createBodyLayer);
+            event.registerLayerDefinition(ScarModel.LAYER_LOCATION, ScarModel::createBodyLayer);
+            event.registerLayerDefinition(Fy71Model.LAYER_LOCATION, Fy71Model::createBodyLayer);
+            event.registerLayerDefinition(ShotgunModel.LAYER_LOCATION, ShotgunModel::createBodyLayer);
             event.registerLayerDefinition(NanosuitModel.LAYER_LOCATION, NanosuitModel::createBodyLayer);
 
             event.registerLayerDefinition(MissileModel.LAYER_LOCATION, MissileModel::createBodyLayer);

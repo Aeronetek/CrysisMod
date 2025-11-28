@@ -19,6 +19,7 @@ import net.minecraft.world.entity.ai.attributes.*;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.awt.Color;
@@ -136,7 +137,7 @@ public class NanoSoldier extends Soldier {
     }
 
     @Override
-    public boolean doHurtTarget(Entity entity) {
+    public boolean doHurtTarget(@NotNull Entity entity) {
         super.doHurtTarget(entity);
         if (getMode() == SuitMode.MAXIMUM_STRENGTH){
             useEnergy(20);

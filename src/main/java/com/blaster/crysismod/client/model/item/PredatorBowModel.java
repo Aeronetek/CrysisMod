@@ -7,6 +7,7 @@ import com.blaster.crysismod.item.custom.PredatorBowItem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.resources.ResourceLocation;
@@ -18,8 +19,11 @@ public class PredatorBowModel extends AnimatableItemModel<PredatorBowRenderer> {
     // This layer location should be baked with EntityRendererProvider.Context in the entity renderer and passed into this model's constructor
     public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(new ResourceLocation(CrysisMod.MODID, "predatorbowmodel"), "main");
 
+    public final ModelPart arrow;
+
     public PredatorBowModel() {
         super(PredatorBowModel.LAYER_LOCATION, "right_arm", "left_arm", 2.0f);
+        arrow = this.root().getChild("right_arm").getChild("Bow").getChild("Arrow");
     }
 
     public static LayerDefinition createBodyLayer() {

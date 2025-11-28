@@ -22,10 +22,10 @@ import net.minecraft.world.entity.Pose;
 
 public class SoldierRenderer<SOLDIER extends Soldier> extends MobRenderer<SOLDIER, SoldierModel<SOLDIER>> {
 
-    private static final ResourceLocation TEXTURE = new ResourceLocation(CrysisMod.MODID, "textures/entity/new_soldier.png");
+    private static final ResourceLocation TEXTURE = new ResourceLocation(CrysisMod.MODID, "textures/entity/soldier.png");
 
     public SoldierRenderer(EntityRendererProvider.Context context) {
-        super(context, new SoldierModel<>(context.bakeLayer(SoldierModel.LAYER_LOCATION)), 0.7F);
+        super(context, new SoldierModel<>(), 0.7F);
         this.addLayer(new ItemInHandLayer<>(this, context.getItemInHandRenderer()));
     }
 

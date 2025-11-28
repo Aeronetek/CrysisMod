@@ -31,15 +31,15 @@ public class NanoSoldierRenderer extends SoldierRenderer<NanoSoldier> {
     		
     		Color color = soldier.getOverlayColor();
 	    	VertexConsumer vertexconsumer = bufferSource.getBuffer(RenderType.entityTranslucent(OVERLAY));
-	        this.model.renderToBuffer(	
-	        							poseStack, 							// the transform matrix of this entity
-	        							vertexconsumer, 					// the shader and vertex data that we should use
-	        							packedLight,						// I think this is a light index or something, but have no idea
-	        							OverlayTexture.NO_OVERLAY,			// This parameter is basically the creeper about to explode overlay that we don't want, so we pass in OverlayTexture.NO_OVERLAY
-	        							((float)color.getRed())/255.0f, 		// tint color red from 0-1
-	        							((float)color.getGreen())/255.0f, 	// tint color green from 0-1
-	        							((float)color.getBlue())/255.0f, 		// tint color blue from 0-1
-	        							((float)color.getAlpha())/255.0f		// tint color alpha from 0-1
+	        this.model.renderToBuffer(
+                poseStack, 							// the transform matrix of this entity
+                vertexconsumer, 					// the shader and vertex data that we should use
+                packedLight,						// I think this is a light index or something, but have no idea
+                OverlayTexture.NO_OVERLAY,			// This parameter is basically the creeper about to explode overlay that we don't want, so we pass in OverlayTexture.NO_OVERLAY
+                ((float)color.getRed())/255.0f, 		// tint color red from 0-1
+                ((float)color.getGreen())/255.0f, 	// tint color green from 0-1
+                ((float)color.getBlue())/255.0f, 		// tint color blue from 0-1
+                ((float)color.getAlpha())/255.0f		// tint color alpha from 0-1
 	       );
 
         poseStack.popPose();
