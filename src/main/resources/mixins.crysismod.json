@@ -17,7 +17,6 @@
     "client.HumanoidArmorLayerMixin",
     "client.HumanoidModelMixin",
     "client.ItemInHandRendererMixin",
-    "client.ItemInHandLayerMixin",
     "client.ItemRendererMixin",
     "client.LightTextureMixin",
     "client.PlayerModelMixin",

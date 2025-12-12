@@ -35,7 +35,7 @@ public class ChangeSuitModeGoal extends Goal {
                 suitModeTimer = random.nextFloat(5.0f, 7.5f);
             }
         } else { //When he has a target
-            SuitMode mode = soldier.getMode();
+            SuitMode mode = soldier.getSuitMode();
             if (soldier.getHealth() < 10) {
                 if (mode != SuitMode.MAXIMUM_ARMOR) {
                     soldier.setSuitMode(SuitMode.MAXIMUM_ARMOR);

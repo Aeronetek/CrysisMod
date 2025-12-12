@@ -1,5 +1,6 @@
-package com.blaster.crysismod.client.animations;
+package com.blaster.crysismod.mixin_interfaces;
 
+import com.blaster.crysismod.client.animations.ModPlayerAnimator;
 import net.minecraft.client.animation.AnimationDefinition;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;

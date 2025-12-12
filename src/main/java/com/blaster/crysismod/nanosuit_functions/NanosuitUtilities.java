@@ -14,6 +14,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
 import java.util.*;
@@ -52,6 +53,16 @@ public class NanosuitUtilities {
         }
         return false;
     }
+    public static boolean hasANanosuitHelmet(Player player) {
+        if (player != null) {
+            return player.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof NanosuitItem;
+        }
+        return false;
+    }
+    public static boolean hasANanosuitChestplate(@NotNull Player player) {
+        return player.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof NanosuitItem;
+    }
+
 
     public static void setNanosuit(Player player, @Nullable Nanosuit nanosuit) {
         ICrysisModPlayer.get(player).setNanosuit(nanosuit);
@@ -60,12 +71,6 @@ public class NanosuitUtilities {
         return ICrysisModPlayer.get(player).getNanosuit();
     }
 
-    public static boolean hasANanosuitHelmet(Player player) {
-        if (player != null) {
-            return player.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof NanosuitItem;
-        }
-        return false;
-    }
     public static NanosuitItem getNanosuitChestplate(Player player) {
         if (hasANanosuitArmorSet(player)) return (NanosuitItem) player.getItemBySlot(EquipmentSlot.CHEST).getItem();
         else return null;

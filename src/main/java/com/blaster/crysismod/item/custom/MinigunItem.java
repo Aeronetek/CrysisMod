@@ -6,6 +6,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.NotNull;
 
 public class MinigunItem extends RapidFireGunItem {
 	
@@ -19,7 +20,7 @@ public class MinigunItem extends RapidFireGunItem {
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int integer, boolean aBoolean) {
+    public void inventoryTick(@NotNull ItemStack stack, @NotNull Level level, @NotNull Entity entity, int integer, boolean aBoolean) {
             CompoundTag nbt = stack.getOrCreateTag();
             boolean spinning = nbt.getBoolean(SPINNING_NBT_FLAG);
             

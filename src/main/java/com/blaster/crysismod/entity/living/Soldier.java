@@ -2,7 +2,6 @@ package com.blaster.crysismod.entity.living;
 
 import com.blaster.crysismod.CrysisMod;
 import com.blaster.crysismod.client.animations.ReversibleAnimationState;
-import com.blaster.crysismod.client.animations.SoldierAnimations;
 import com.blaster.crysismod.entity.Navigations.OpenDoorNavigation;
 import com.blaster.crysismod.entity.ai.RangedGunAttackGoal;
 import com.blaster.crysismod.entity.ai.SoldierMeleeGoal;
@@ -75,10 +74,10 @@ public class Soldier extends Monster {
             punchState = new AnimationState(),
             death = new AnimationState(),
             shootState = new AnimationState(),
-            startCancelingDownloadState = new AnimationState(),
-            keepCancelingDownloadState = new AnimationState(),
-            stopCancelingDownloadState = new AnimationState();
-    public final ReversibleAnimationState scopeUpState = new ReversibleAnimationState();
+            keepCancelingDownloadState = new AnimationState();
+    public final ReversibleAnimationState  // ->
+            scopeUpState = new ReversibleAnimationState(),
+            startCancelingDownloadState = new ReversibleAnimationState();
 
     public static final byte // ->
             PUNCH_ANIMATION_FLAG = -128,
@@ -161,12 +160,15 @@ public class Soldier extends Monster {
                 death.start(this.tickCount);
             }
             case START_CANCELING_DOWNLOAD_FLAG -> {
-                startCancelingDownloadState.start(this.tickCount);
+                startCancelingDownloadState.setReverse(false);
+                startCancelingDownloadState.startIfStopped(this.tickCount);
+                startCancelingDownloadState.unpause();
+                keepCancelingDownloadState.start(this.tickCount);
             }
             case STOP_CANCELING_DOWNLOAD_FLAG -> {
-                startCancelingDownloadState.stop();
+                startCancelingDownloadState.setReverse(true);
+                startCancelingDownloadState.unpause();
                 keepCancelingDownloadState.stop();
-                stopCancelingDownloadState.start(this.tickCount);
             }
             default -> super.handleEntityEvent(flag);
         }
@@ -194,15 +196,17 @@ public class Soldier extends Monster {
     protected void populateDefaultEquipmentSlots(@NotNull RandomSource source, @NotNull DifficultyInstance difficulty) {
         super.populateDefaultEquipmentSlots(source, difficulty);
 
-        this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.FY71.get()));
-
         if (difficulty.getEffectiveDifficulty() >= Difficulty.NORMAL.ordinal()) {
             int random = source.nextInt(7);
             if (difficulty.getEffectiveDifficulty() >= Difficulty.HARD.ordinal() && (random == 0 || random == 5)) {
                 this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.SHOTGUN.get()));
             } else if (random == 0) {
                 this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.SHOTGUN.get()));
+            } else {
+                this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.FY71.get()));
             }
+        } else {
+            this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.FY71.get()));
         }
 
     }
@@ -229,13 +233,6 @@ public class Soldier extends Monster {
     }
 
     public void tickClient() {
-        if (stoppingDownload && startCancelingDownloadState
-                // TODO: add back cancel download animation
-                .getAccumulatedTime() >= SoldierAnimations.DEATH.lengthInSeconds() * 1000) {
-            startCancelingDownloadState.stop();
-            keepCancelingDownloadState.startIfStopped(this.tickCount);
-        }
-
         if (this.random.nextInt(24) == 0 && !this.isSilent()) {
             this.level().playLocalSound(this.getX() + 0.5D, this.getY() + 0.5D, this.getZ() + 0.5D,
                     getAmbientSound(), this.getSoundSource(), 1.0F + this.random.nextFloat(),
@@ -450,7 +447,7 @@ public class Soldier extends Monster {
         if (level.isClientSide) {
             handleEntityEvent(START_CANCELING_DOWNLOAD_FLAG);
             LogUtils.getLogger().error(
-                    "Animations are meant to be run from the server but animateLookAround() was called from the client");
+                    "Animations are meant to be run from the server but animateBeginStoppingDownload() was called from the client");
         } else {
             level().broadcastEntityEvent(this, START_CANCELING_DOWNLOAD_FLAG);
         }
@@ -463,7 +460,7 @@ public class Soldier extends Monster {
         if (level.isClientSide) {
             handleEntityEvent(STOP_CANCELING_DOWNLOAD_FLAG);
             LogUtils.getLogger().error(
-                    "Animations are meant to be run from the server but animateLookAround() was called from the client");
+                    "Animations are meant to be run from the server but animateFinishStoppingDownload() was called from the client");
         } else {
             level().broadcastEntityEvent(this, STOP_CANCELING_DOWNLOAD_FLAG);
         }

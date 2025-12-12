@@ -18,25 +18,19 @@ import com.blaster.crysismod.client.render.entity.living.SoldierRenderer;
 import com.blaster.crysismod.client.render.entity.projectile.*;
 import com.blaster.crysismod.client.render.entity.vehicle.ParachuteRenderer;
 import com.blaster.crysismod.entity.ModEntityTypes;
-import com.blaster.crysismod.entity.vehicle.Parachute;
 import com.blaster.crysismod.event.nanosuit.ClientNanoSuitEvents;
 import com.blaster.crysismod.item.ModItems;
 import com.blaster.crysismod.item.custom.NanosuitItem;
 import com.blaster.crysismod.keybinding.KeyBinding;
-import com.blaster.crysismod.mixin_interfaces.ICrysisModPlayer;
-import com.blaster.crysismod.nanosuit_functions.ClientNanosuitScanner;
-import com.blaster.crysismod.nanosuit_functions.ClientWallClimbController;
 import com.blaster.crysismod.networking.Messages;
 import com.blaster.crysismod.networking.packet.C2S.*;
 import com.blaster.crysismod.particle.ModParticles;
 import com.blaster.crysismod.particle.types.*;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.api.distmarker.Dist;
@@ -51,8 +45,26 @@ public class ClientEvents {
     @Mod.EventBusSubscriber(modid = CrysisMod.MODID, value = Dist.CLIENT)
     public static class ClientForgeEvents {
 
-        @SuppressWarnings("deprecation")
-		@SubscribeEvent
+        @SubscribeEvent
+        public static void zoom(ViewportEvent.ComputeFov event) {
+            if (ClientNanoSuitEvents.visorEvent(event))
+                return;
+            GunEvents.zoom(event);
+        }
+
+        @SubscribeEvent
+        public static void onMouseScrolled(InputEvent.MouseScrollingEvent event) {
+            if (ClientNanoSuitEvents.mouseScrolledVisor((float) event.getScrollDelta())) {
+                event.setCanceled(true);
+                return;
+            }
+            if (GunEvents.onMouseScrolled((float) event.getScrollDelta())) {
+                event.setCanceled(true);
+                return;
+            }
+        }
+
+        @SubscribeEvent
         public static void onKeyInput(InputEvent.Key event) {
         	Minecraft instance = Minecraft.getInstance();
             Player player = instance.player;
@@ -60,52 +72,30 @@ public class ClientEvents {
             if (player == null)
                 return;
 
+            ClientNanoSuitEvents.handleKeyPresses(event, instance, player);
+
         	if (KeyBinding.PRONE.consumeClick() && instance.player != null)
                 Messages.sendToServer(new ProneC2SPacket(!PlayerData.isProne(instance.player)));
-
-			if (KeyBinding.VISOR.consumeClick()) {
-                if (ClientNanoSuitEvents.VISOR)
-                    ClientNanosuitScanner.ScanningEntities.clear();
-                ClientNanoSuitEvents.VISOR = !ClientNanoSuitEvents.VISOR;
-            }
-
-			if (KeyBinding.NIGHT_VISION.consumeClick())
-                ClientNanoSuitEvents.NIGHT_VISION = !ClientNanoSuitEvents.NIGHT_VISION;
 
 			if (KeyBinding.GRENADE.consumeClick()) {
                 Messages.sendToServer(new ThrowGrenadeC2SPacket());
                 player.swing(InteractionHand.MAIN_HAND);
             }
-            if (KeyBinding.UPGRADE.consumeClick())
-                ClientNanoSuitEvents.openUpgradeMenu();
-
-            if (!ICrysisModPlayer.get(player).isCarrying() && !player.onGround() && !player.getAbilities().flying) {
-                if (KeyBinding.PULL_UP.isDown())
-                    ClientWallClimbController.tryClimb();
-
-                if (KeyBinding.PARACHUTE.isDown() && !ClientWallClimbController.isClimbing()) {
-                    Parachute parachute = PlayerData.getParachute(player);
-                    if (parachute != null && !parachute.isRemoved()) {
-                        Messages.sendToServer(new CloseParachuteC2SPacket());
-                    } else {
-                        if (player.fallDistance >= player.getMaxFallDistance() && !player.isSpectator() && !player.isCreative()) {
-                            int distanceToTheGround = 0;
-                            BlockPos pos = player.getOnPos();
-                            Level level = player.level();
-                            for (int i = player.getBlockY(); i > -64; i--) {
-                                if (level.getBlockState(pos).isSolid())
-                                    break;
-                                distanceToTheGround++;
-                                pos = pos.below();
-                            }
-                            if (distanceToTheGround >= 5) {
-                                Messages.sendToServer(new OpenParachuteC2SPacket());
-                                KeyBinding.PARACHUTE.setDown(false);
-                            }
-                        }
-                    }
-                }
-            }
+        }
+        @SubscribeEvent
+        public static void onRenderPlayer(RenderPlayerEvent.Pre event) {
+            ClientNanoSuitEvents.cancelPlayerRenderOnCloak(event);
+        }
+        @SubscribeEvent
+        public static void onRenderHand(RenderHandEvent event) {
+            ClientNanoSuitEvents.cancelHandRenderOnVisorOrCloak(event);
+            GunEvents.onRenderHand(event);
+        }
+        @SubscribeEvent
+        public static void onMouseClick(InputEvent.InteractionKeyMappingTriggered event) {
+            if (ClientNanoSuitEvents.onInteractionKey(event))
+                return;
+            GunEvents.AttackInterceptor(event);
         }
     }
 
@@ -275,6 +265,7 @@ public class ClientEvents {
             event.registerLayerDefinition(ScarModel.LAYER_LOCATION, ScarModel::createBodyLayer);
             event.registerLayerDefinition(Fy71Model.LAYER_LOCATION, Fy71Model::createBodyLayer);
             event.registerLayerDefinition(ShotgunModel.LAYER_LOCATION, ShotgunModel::createBodyLayer);
+            event.registerLayerDefinition(PrecisionRifleModel.LAYER_LOCATION, PrecisionRifleModel::createBodyLayer);
             event.registerLayerDefinition(NanosuitModel.LAYER_LOCATION, NanosuitModel::createBodyLayer);
 
             event.registerLayerDefinition(MissileModel.LAYER_LOCATION, MissileModel::createBodyLayer);

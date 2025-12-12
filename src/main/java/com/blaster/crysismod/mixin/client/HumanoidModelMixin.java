@@ -1,6 +1,6 @@
 package com.blaster.crysismod.mixin.client;
 
-import com.blaster.crysismod.client.animations.AnimatedHumanoid;
+import com.blaster.crysismod.mixin_interfaces.AnimatedHumanoid;
 import com.blaster.crysismod.client.model.ModelWithRoot;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;

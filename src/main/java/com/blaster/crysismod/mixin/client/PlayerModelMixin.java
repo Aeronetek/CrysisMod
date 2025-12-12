@@ -1,6 +1,6 @@
 package com.blaster.crysismod.mixin.client;
 
-import com.blaster.crysismod.client.animations.AnimatedHumanoid;
+import com.blaster.crysismod.mixin_interfaces.AnimatedHumanoid;
 import com.blaster.crysismod.client.animations.PlayerAnimationStates;
 import com.blaster.crysismod.client.animations.PlayerAnimations;
 import com.blaster.crysismod.item.interfaces.IRenderable;
@@ -10,7 +10,6 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import org.joml.Vector3f;
@@ -79,7 +78,7 @@ public class PlayerModelMixin implements AnimatedHumanoid {
         if (shouldHeadFollowAnimation)
             model.head.resetPose();
 
-            this.animate(model, states.getLookAroundState(), PlayerAnimations.LOOK_AROUND, 1.0f, true, ANIMATION_CACHE);
+        this.animate(model, states.getLookAroundState(), PlayerAnimations.LOOK_AROUND, 1.0f, true, ANIMATION_CACHE);
 
         if (shouldHeadFollowAnimation)
             Messages.sendToServer(new SetPlayerRotationC2SPacket((float) Math.toDegrees(model.head.xRot), (float) Math.toDegrees(model.head.yRot), player));

@@ -133,11 +133,13 @@ public class GunEvents {
                 if (KeyBinding.RELOAD.consumeClick()) {
                     ItemStack stack = player.getMainHandItem();
                     if (stack.getItem() instanceof IRenderable) {
-                        CompoundTag nbt = stack.getOrCreateTag(); {
-                            if (nbt.contains(GunItem.AMMO_NBT_FLAG)) {
-                                int currentAmmo = nbt.getInt(GunItem.AMMO_NBT_FLAG);
-                                if (currentAmmo < item.getClipSize())
-                                    ICustomRenderer.Get(mainHandItem).getCustomRenderer().sendAnimationTrigger(GunAnimationTriggers.RELOAD);
+                        CompoundTag nbt = stack.getOrCreateTag();
+                        if (nbt.contains(GunItem.AMMO_NBT_FLAG)) {
+                            int currentAmmo = nbt.getInt(GunItem.AMMO_NBT_FLAG);
+                            if (currentAmmo < item.getClipSize()) {
+                                ICustomRenderer renderer;
+                                if ((renderer = ICustomRenderer.Get(mainHandItem)) != null)
+                                    renderer.getCustomRenderer().sendAnimationTrigger(GunAnimationTriggers.RELOAD);
                             }
                         }
                     }
@@ -185,7 +187,6 @@ public class GunEvents {
         }
     }
 
-    @SubscribeEvent
     public static void AttackInterceptor(InputEvent.InteractionKeyMappingTriggered event) {
         Minecraft instance = Minecraft.getInstance();
 		Options options = instance.options;
@@ -208,8 +209,9 @@ public class GunEvents {
     private static double HandPercent = 0;
     private static final double animationSpeed = 1;
 
-    @SubscribeEvent
-    public static void renderHand(RenderHandEvent event) {
+    @Deprecated(since = "I want to make guns render differently")
+    public static void onRenderHand(RenderHandEvent event) {
+        // todo: deleteme when all guns are IRenderable instances
 		Minecraft instance = Minecraft.getInstance();
 		Options options = instance.options;
 		if (instance.player != null && instance.player.getItemInHand(InteractionHand.MAIN_HAND).getItem() instanceof GunItem item) {
@@ -227,9 +229,9 @@ public class GunEvents {
                 );
             }
 
-            if ((instance.player.getMainHandItem().is(ModItems.PRECISION_RIFLE.get()) || instance.player.getMainHandItem().is(ModItems.MISSILE_LAUNCHER.get())) && options.keyUse.isDown())
-                if (HandPercent == 1)
-                    event.setCanceled(true);
+//            if ((instance.player.getMainHandItem().is(ModItems.PRECISION_RIFLE.get()) || instance.player.getMainHandItem().is(ModItems.MISSILE_LAUNCHER.get())) && options.keyUse.isDown())
+//                if (HandPercent == 1)
+//                    event.setCanceled(true);
 
         }
     }
@@ -241,7 +243,7 @@ public class GunEvents {
         }
     }
 
-    @SubscribeEvent
+    // called from ClientEvents.java
     public static void zoom(ViewportEvent.ComputeFov event) {
 		Minecraft instance = Minecraft.getInstance();
 		Options options = instance.options;
@@ -263,18 +265,18 @@ public class GunEvents {
         } else zoomLevel = 0f;
     }
 
-    @SubscribeEvent
-    public static void zoomSwitcher(InputEvent.MouseScrollingEvent event) {
+    // called from ClientEvents.java
+    public static boolean onMouseScrolled(float scrollDelta) {
 		Minecraft instance = Minecraft.getInstance();
 		Options options = instance.options;
 		Player player = instance.player;
         if (player == null)
-            return;
+            return false;
         if (player.getMainHandItem().getItem() == ModItems.PRECISION_RIFLE.get()) {
             if (options.keyUse.isDown()) {
                 float maxZoomIn = 80f;
                 float maxZoomOut = 40f;
-                if (event.getScrollDelta() > 0) {
+                if (scrollDelta > 0) {
                     //Scroll Up
                     if (zoomLevel < maxZoomIn) {
                         zoomLevel += 20f;
@@ -289,9 +291,10 @@ public class GunEvents {
                             zoomLevel = maxZoomOut;
                     }
                 }
-                event.setCanceled(true);
+                return true;
             }
         }
+        return false;
     }
 
 }

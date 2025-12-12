@@ -1,7 +1,7 @@
 package com.blaster.crysismod.client.model.item;
 
 import com.blaster.crysismod.CrysisMod;
-import com.blaster.crysismod.client.animations.Fy71Animations;
+import com.blaster.crysismod.client.animations.item.Fy71Animations;
 import com.blaster.crysismod.client.render.item.Fy71Renderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.geom.ModelLayerLocation;

@@ -17,7 +17,7 @@ import net.minecraft.resources.ResourceLocation;
 public class NanoSoldierRenderer extends SoldierRenderer<NanoSoldier> {
     public static final ResourceLocation TEXTURE = new ResourceLocation(CrysisMod.MODID, "textures/entity/nano_soldier.png");
     public static final ResourceLocation CLOAK = new ResourceLocation(CrysisMod.MODID, "textures/entity/null.png");
-    public static final ResourceLocation OVERLAY = new ResourceLocation(CrysisMod.MODID, "textures/entity/soldier_suit_mode_overlay.png");
+    public static final ResourceLocation OVERLAY = new ResourceLocation(CrysisMod.MODID, "textures/entity/nano_overlay.png");
 
     public NanoSoldierRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -49,7 +49,7 @@ public class NanoSoldierRenderer extends SoldierRenderer<NanoSoldier> {
     
     @Override
     public ResourceLocation getTextureLocation(NanoSoldier soldier) {
-        if (soldier.getMode() == SuitMode.CLOAK_ENGAGED)
+        if (soldier.getSuitMode() == SuitMode.CLOAK_ENGAGED)
             return CLOAK;
         else
             return TEXTURE;

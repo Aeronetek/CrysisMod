@@ -2,7 +2,6 @@ package com.blaster.crysismod.client.model;
 
 import com.blaster.crysismod.CrysisMod;
 import com.blaster.crysismod.client.animations.SoldierAnimations;
-import com.blaster.crysismod.client.render.world.Graphics3D;
 import com.blaster.crysismod.entity.living.Soldier;
 import com.blaster.crysismod.item.custom.GunItem;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -16,12 +15,6 @@ import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.HumanoidArm;
-import net.minecraft.world.phys.Vec3;
-import org.joml.Matrix4f;
-import org.joml.Vector3f;
-import org.joml.Vector4f;
-
-import java.awt.*;
 
 public class SoldierModel<T extends Soldier> extends HierarchicalModel<T> implements ArmedModel {
     // This layer location should be baked with EntityRendererProvider.Context in the entity renderer and passed into this model's constructor
@@ -148,9 +141,10 @@ public class SoldierModel<T extends Soldier> extends HierarchicalModel<T> implem
                 }
             }
 
-            this.animate(entity.startCancelingDownloadState, SoldierAnimations.DEATH, ageInTicks);
-            this.animate(entity.keepCancelingDownloadState, SoldierAnimations.DEATH_FALL_OVER, ageInTicks);
-            this.animate(entity.stopCancelingDownloadState, SoldierAnimations.DEATH, ageInTicks);
+            this.animate(entity.startCancelingDownloadState, SoldierAnimations.START_CANCELING_DOWNLOAD, ageInTicks); {
+                entity.startCancelingDownloadState.clamp((long) (SoldierAnimations.START_CANCELING_DOWNLOAD.lengthInSeconds() * 1000));
+            }
+            this.animate(entity.keepCancelingDownloadState, SoldierAnimations.CANCEL_DOWNLOAD, ageInTicks);
 
             this.Head.yRot = (float) Math.toRadians(netHeadYaw);
             this.Head.xRot = (float) Math.toRadians(headPitch);

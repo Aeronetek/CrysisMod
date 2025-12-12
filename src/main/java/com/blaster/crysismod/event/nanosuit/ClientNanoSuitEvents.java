@@ -1,6 +1,8 @@
 package com.blaster.crysismod.event.nanosuit;
 
 import com.blaster.crysismod.CrysisMod;
+import com.blaster.crysismod.client.Data.PlayerData;
+import com.blaster.crysismod.entity.vehicle.Parachute;
 import com.blaster.crysismod.event.custom.EntityLoadEvent;
 import com.blaster.crysismod.event.custom.EntitySaveEvent;
 import com.blaster.crysismod.keybinding.KeyBinding;
@@ -8,17 +10,17 @@ import com.blaster.crysismod.mixin_interfaces.ICrysisModPlayer;
 import com.blaster.crysismod.nanosuit_functions.*;
 import com.blaster.crysismod.nanosuit_functions.mode_switcher.SuitModeSwitcher;
 import com.blaster.crysismod.networking.Messages;
-import com.blaster.crysismod.networking.packet.C2S.OpenNanosuitUpgradeMenuC2SPacket;
-import com.blaster.crysismod.networking.packet.C2S.PickUpEntityC2SPacket;
-import com.blaster.crysismod.networking.packet.C2S.ThrowEntityC2SPacket;
+import com.blaster.crysismod.networking.packet.C2S.*;
 import com.blaster.crysismod.utilities.ModMath;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -33,10 +35,10 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.LogicalSide;
 import net.minecraftforge.fml.common.Mod;
+import org.jetbrains.annotations.NotNull;
 
 import static com.blaster.crysismod.client.Data.PlayerData.getMode;
 import static com.blaster.crysismod.nanosuit_functions.NanosuitUtilities.getNanosuit;
-import static com.blaster.crysismod.nanosuit_functions.NanosuitUtilities.hasANanosuitArmorSet;
 
 @Mod.EventBusSubscriber(modid = CrysisMod.MODID, value = Dist.CLIENT)
 public class ClientNanoSuitEvents {
@@ -158,51 +160,51 @@ public class ClientNanoSuitEvents {
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     ////////////////////////////////////////////FIELD OF VIEW///////////////////////////////////////////////////////////////
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-    // uses the zoomLevel computed in zoom(); down below to actually zoom in the camera
-    @SubscribeEvent
-    public static void visorEvent(ViewportEvent.ComputeFov event) {
+    // Called from ClientEvents.java
+    public static boolean visorEvent(ViewportEvent.ComputeFov event) {
         Minecraft instance = Minecraft.getInstance();
-		if (hasANanosuitArmorSet(instance.player)) {
+		if (NanosuitUtilities.hasANanosuitArmorSet(instance.player)) {
             Options options = instance.options;
 
             if (ClientNanoSuitEvents.VISOR) {
                 event.setFOV(Math.max(options.fov().get() - ZoomController.getZoomLevel(), 10));
                 ZoomController.setZooming(true);
+                return true;
             } else {
                 event.setFOV(event.getFOV());
                 ZoomController.setZooming(false);
                 ZoomController.setZoomLevel(40f);
             }
         } //else ZoomController.setZoomLevel(0f);
+        return false;
     }
 
-    // uses mouse scrolling to set the zoomLevel
-    @SubscribeEvent
-    public static void zoom(InputEvent.MouseScrollingEvent event) {
+    // Called from ClientEvents.java
+    public static boolean mouseScrolledVisor(float scrollDelta) {
         Minecraft instance = Minecraft.getInstance();
-		if (hasANanosuitArmorSet(instance.player) && ClientNanoSuitEvents.VISOR) {
-			ZoomController.Zoom((float) event.getScrollDelta() * 20f);
-            event.setCanceled(true);
+		if (NanosuitUtilities.hasANanosuitArmorSet(instance.player) && ClientNanoSuitEvents.VISOR) {
+			ZoomController.Zoom(scrollDelta * 20f);
+            return true;
         }
+        return false;
     }
 
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     ///////////////////////////////////////////////Interaction//////////////////////////////////////////////////////////////
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-    @SubscribeEvent
-    public static void pickUpEntity(InputEvent.Key event) {
+    // Called from ClientEvents.java
+    @SuppressWarnings("deprecation")
+    public static void handleKeyPresses(InputEvent.Key event, @NotNull Minecraft instance, @NotNull Player player) {
+        if (!NanosuitUtilities.hasANanosuitArmorSet(player))
+            return;
+
         if (KeyBinding.PICK_UP.consumeClick()) {
-            Minecraft instance = Minecraft.getInstance();
-			Player player = instance.player;
-            if (player == null)
-                return;
             if (player.getMainHandItem().isEmpty()) {
-                Entity entity;
-                if ((entity = ICrysisModPlayer.get(player).getCarriedEntity()) != null) {
+                if (ICrysisModPlayer.get(player).getCarriedEntity() != null) {
                     Messages.sendToServer(new ThrowEntityC2SPacket(player.getLookAngle().scale(0.25)));
                 } else {
-                    entity = instance.hitResult instanceof EntityHitResult result ? result.getEntity() : null;
+                    Entity entity = instance.hitResult instanceof EntityHitResult result ? result.getEntity() : null;
                     if (entity == null)
                         return;
                     if (entity.getBbWidth() < MAX_CARRIED_ENTITY_WIDTH && entity.getBbHeight() < MAX_CARRIED_ENTITY_HEIGHT)
@@ -210,13 +212,52 @@ public class ClientNanoSuitEvents {
                 }
             }
         }
-    }
 
-    @SubscribeEvent
-    public static void onMouseClick(InputEvent.InteractionKeyMappingTriggered event) {
+        if (KeyBinding.NIGHT_VISION.consumeClick())
+            ClientNanoSuitEvents.NIGHT_VISION = !ClientNanoSuitEvents.NIGHT_VISION;
+
+        if (KeyBinding.UPGRADE.consumeClick())
+            ClientNanoSuitEvents.openUpgradeMenu();
+
+        if (KeyBinding.VISOR.consumeClick()) {
+            if (ClientNanoSuitEvents.VISOR)
+                ClientNanosuitScanner.ScanningEntities.clear();
+            ClientNanoSuitEvents.VISOR = !ClientNanoSuitEvents.VISOR;
+        }
+
+        if (!ICrysisModPlayer.get(player).isCarrying() && !player.onGround() && !player.getAbilities().flying) {
+            if (KeyBinding.PULL_UP.isDown())
+                ClientWallClimbController.tryClimb();
+
+            if (KeyBinding.PARACHUTE.isDown() && !ClientWallClimbController.isClimbing()) {
+                Parachute parachute = PlayerData.getParachute(player);
+                if (parachute != null && !parachute.isRemoved()) {
+                    Messages.sendToServer(new CloseParachuteC2SPacket());
+                } else {
+                    if (player.fallDistance >= player.getMaxFallDistance() && !player.isSpectator() && !player.isCreative()) {
+                        int distanceToTheGround = 0;
+                        BlockPos pos = player.getOnPos();
+                        Level level = player.level();
+                        for (int i = player.getBlockY(); i > -64; i--) {
+                            if (level.getBlockState(pos).isSolid())
+                                break;
+                            distanceToTheGround++;
+                            pos = pos.below();
+                        }
+                        if (distanceToTheGround >= 5) {
+                            Messages.sendToServer(new OpenParachuteC2SPacket());
+                            KeyBinding.PARACHUTE.setDown(false);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    // Called from ClientEvents.java
+    public static boolean onInteractionKey(InputEvent.InteractionKeyMappingTriggered event) {
         Minecraft instance = Minecraft.getInstance();
 		Player player = instance.player;
-        if (hasANanosuitArmorSet(player)) {
+        if (NanosuitUtilities.hasANanosuitArmorSet(player)) {
             if (ClientNanoSuitEvents.VISOR) {
                 if (!event.isPickBlock()) {
                     EntityHitResult target = ClientNanoSuitEvents.getEntityPlayerIsLookingAt();
@@ -250,8 +291,11 @@ public class ClientNanoSuitEvents {
                 }
             }
         }
-        if (ZoomController.isZooming())
+        if (ZoomController.isZooming()) {
             event.setCanceled(true);
+            return true;
+        }
+        return false;
     }
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /////////////////////////////////////////////////RENDERING//////////////////////////////////////////////////////////////
@@ -269,20 +313,21 @@ public class ClientNanoSuitEvents {
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     ////////////////////////////////////////////////////HAND////////////////////////////////////////////////////////////////
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-    @SubscribeEvent
-    public static void dontRenderHand(RenderHandEvent event) {
+    // Called from ClientEvents.java
+    public static void cancelHandRenderOnVisorOrCloak(RenderHandEvent event) {
         Minecraft instance = Minecraft.getInstance();
-		if (instance.player != null && (ZoomController.isZooming() || (hasANanosuitArmorSet(instance.player) && getMode(instance.player) == SuitMode.CLOAK_ENGAGED)))
+		if (instance.player != null && (ZoomController.isZooming() || (NanosuitUtilities.hasANanosuitArmorSet(instance.player) && getMode(instance.player) == SuitMode.CLOAK_ENGAGED)))
             event.setCanceled(true);
         if (ICrysisModPlayer.get(instance.player).isCarrying())
             event.setCanceled(true);
     }
-    @SubscribeEvent
-    public static void RenderPlayer(RenderPlayerEvent.Pre event) {
+
+    // Called from ClientEvents.java
+    public static void cancelPlayerRenderOnCloak(RenderPlayerEvent.Pre event) {
         Player player = event.getEntity();
         if (player == null)
             return;
-        if((hasANanosuitArmorSet(event.getEntity()) && getMode(event.getEntity()) == SuitMode.CLOAK_ENGAGED)) {
+        if((NanosuitUtilities.hasANanosuitArmorSet(event.getEntity()) && getMode(event.getEntity()) == SuitMode.CLOAK_ENGAGED)) {
             event.setCanceled(true);
             return;
         }
@@ -295,7 +340,7 @@ public class ClientNanoSuitEvents {
 
     public static void openUpgradeMenu() {
         Minecraft instance = Minecraft.getInstance();
-		if (hasANanosuitArmorSet(instance.player))
+		if (NanosuitUtilities.hasANanosuitArmorSet(instance.player))
             Messages.sendToServer(new OpenNanosuitUpgradeMenuC2SPacket(true));
     }
 }

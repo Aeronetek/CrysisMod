@@ -15,6 +15,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -30,7 +31,7 @@ public class MoacItem extends RapidFireGunItem {
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int integer, boolean aBoolean) {
+    public void inventoryTick(@NotNull ItemStack stack, @NotNull Level level, @NotNull Entity entity, int integer, boolean aBoolean) {
         int heat = 0;
         CompoundTag nbt = stack.getOrCreateTag();
         if (!nbt.contains(HEAT_NBT_FLAG))
@@ -62,8 +63,8 @@ public class MoacItem extends RapidFireGunItem {
         return Math.round((nbt.contains(HEAT_NBT_FLAG) ? (float) nbt.getInt(HEAT_NBT_FLAG) * 13.0F / (float) this.getClipSize() : (float) getClipSize() * 13.0F / (float) this.getClipSize()));
     }
     @Override
-    public int getBarColor(ItemStack stack) {
-        CompoundTag nbt = stack.getOrCreateTag();
+    public int getBarColor(@NotNull ItemStack pStack) {
+        CompoundTag nbt = pStack.getOrCreateTag();
         float f = Math.max(0.0F, getClipSize() - (nbt.contains(HEAT_NBT_FLAG) ? (float) nbt.getInt(HEAT_NBT_FLAG) : 1) / getClipSize());
         if (overHeated)
             return Mth.hsvToRgb(3.0F, 1.0F, 1.0F);
@@ -71,7 +72,7 @@ public class MoacItem extends RapidFireGunItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> components, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> components, @NotNull TooltipFlag flag) {
         CompoundTag nbt = stack.getOrCreateTag();
         components.add(Component.literal("Heat: "+ (nbt.contains(HEAT_NBT_FLAG) ? nbt.getInt(HEAT_NBT_FLAG) : "???")).withStyle(ChatFormatting.GRAY));
     }

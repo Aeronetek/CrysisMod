@@ -1,7 +1,6 @@
 package com.blaster.crysismod.sound;
 
 import com.blaster.crysismod.CrysisMod;
-import com.blaster.crysismod.client.animations.AnimatedHumanoid;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraftforge.eventbus.api.IEventBus;

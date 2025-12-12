@@ -1,7 +1,7 @@
 package com.blaster.crysismod.client.model.item;
 
 import com.blaster.crysismod.CrysisMod;
-import com.blaster.crysismod.client.animations.ShotgunAnimations;
+import com.blaster.crysismod.client.animations.item.ShotgunAnimations;
 import com.blaster.crysismod.client.render.item.ShotgunRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.geom.ModelLayerLocation;

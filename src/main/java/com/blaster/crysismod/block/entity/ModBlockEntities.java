@@ -2,7 +2,6 @@ package com.blaster.crysismod.block.entity;
 
 import com.blaster.crysismod.CrysisMod;
 import com.blaster.crysismod.block.ModBlocks;
-import com.blaster.crysismod.client.animations.AnimatedHumanoid;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;

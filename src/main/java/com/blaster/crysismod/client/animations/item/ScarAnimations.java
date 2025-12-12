@@ -1,4 +1,4 @@
-package com.blaster.crysismod.client.animations;
+package com.blaster.crysismod.client.animations.item;
 
 import net.minecraft.client.animation.AnimationChannel;
 import net.minecraft.client.animation.AnimationDefinition;

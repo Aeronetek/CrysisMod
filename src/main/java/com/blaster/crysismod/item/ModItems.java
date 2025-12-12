@@ -62,7 +62,7 @@ public class ModItems {
                     .projectileSpeed(0.5f)
                     .stacksTo(1)));
     public static final RegistryObject<Item> PRECISION_RIFLE = ITEMS.register("precision_rifle",
-            () -> new GunItem((GunProperties) new GunProperties()
+            () -> new PrecisionRifleItem((GunProperties) new GunProperties()
                     .gunDamage(20f)
                     .critDamage(5f)
                     .fallTime(80)

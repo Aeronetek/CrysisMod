@@ -1,7 +1,7 @@
 package com.blaster.crysismod.mixin.client;
 
 import com.blaster.crysismod.ClientProxy;
-import com.blaster.crysismod.client.animations.AnimatedHumanoid;
+import com.blaster.crysismod.mixin_interfaces.AnimatedHumanoid;
 import com.blaster.crysismod.client.model.NanosuitModel;
 import com.blaster.crysismod.nanosuit_functions.NanosuitUtilities;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(GameRenderer.class)
 public class GameRendererMixin {
     // called before ItemInHandRendererMixin.java's renderArmWithItem() method
-    // the point of this method is to update custom player animations if first person.
+    // the point of this method is to update custom player animations if camera is first person.
     @Inject(method = "renderItemInHand", at=@At("HEAD"))
     private void renderItemInHand(PoseStack pPoseStack, Camera pActiveRenderInfo, float pPartialTicks, CallbackInfo ci) {
         AbstractClientPlayer player = Minecraft.getInstance().player;
@@ -30,7 +30,7 @@ public class GameRendererMixin {
         PlayerModel<AbstractClientPlayer> model = ((PlayerRenderer) Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player)).getModel();
         AnimatedHumanoid humanoid = AnimatedHumanoid.get(model);
 
-        if (NanosuitUtilities.hasANanosuitArmorSet(player)) {
+        if (NanosuitUtilities.hasANanosuitChestplate(player)) {
             NanosuitModel<LivingEntity> nanosuitModel = ClientProxy.getFirstPersonNanosuitModel();
             nanosuitModel.leftArm.resetPose();
             nanosuitModel.rightArm.resetPose();

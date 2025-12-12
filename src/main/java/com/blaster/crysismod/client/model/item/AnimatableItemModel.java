@@ -38,7 +38,7 @@ public class AnimatableItemModel<T extends CustomItemRenderer> extends Hierarchi
         When all of these rules are followed and the 'scale' parameter passed to the constructor is correctly the multiplier that was used for designing the arms,
         then your arms will appear in the right place
     */
-    AnimatableItemModel(ModelLayerLocation location, String rightArmName, String leftArmName, float scale) {
+    protected AnimatableItemModel(ModelLayerLocation location, String rightArmName, String leftArmName, float scale) {
         this.root = Minecraft.getInstance().getEntityModels().bakeLayer(location);
 
         this.rightarm = root.getChild(rightArmName);

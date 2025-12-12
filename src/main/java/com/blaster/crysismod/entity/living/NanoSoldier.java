@@ -36,10 +36,14 @@ public class NanoSoldier extends Soldier {
     private static final EntityDataAccessor<Float> ENERGY = SynchedEntityData.defineId(NanoSoldier.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> SUIT_MODE = SynchedEntityData.defineId(NanoSoldier.class, EntityDataSerializers.INT);
 
+    private static final byte HURT_BLOCKED_FLAG = (byte) -106;
+
+    public static final float MAX_CLOAK_TICK = 0.1f;
+
+
     private float cloakTick;
     private float energyReloadCooldown;
 
-    public static final float MaxCloakTick = 0.1f;
 
     public NanoSoldier(EntityType<? extends Soldier> type, Level level) {
         super(type, level);
@@ -61,6 +65,16 @@ public class NanoSoldier extends Soldier {
     protected void registerGoals() {
         super.registerGoals();
         this.goalSelector.addGoal(2, new ChangeSuitModeGoal(this));
+    }
+
+    @Override
+    public void handleEntityEvent(byte flag) {
+        if (flag == HURT_BLOCKED_FLAG) {
+            this.hurtDuration = 10;
+            this.hurtTime = this.hurtDuration;
+        } else {
+            super.handleEntityEvent(flag);
+        }
     }
 
     // Give Them Personalized Guns
@@ -89,14 +103,16 @@ public class NanoSoldier extends Soldier {
     // If Armor Mode is active we want to defend the soldier from damage
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (getMode() == SuitMode.MAXIMUM_ARMOR) {
+        if (getSuitMode() == SuitMode.MAXIMUM_ARMOR) {
             final float damageToEnergyMultiplier = 5;
-            if (getEnergy() > amount) {
-                setEnergy(getEnergy() - amount * damageToEnergyMultiplier);
-                energyReloadCooldown = 3.0f;
+            final float damageToEnergy = amount * damageToEnergyMultiplier;
+            if (getEnergy() >= damageToEnergy) {
+                setEnergy(getEnergy() - damageToEnergy);
+                this.energyReloadCooldown = 3.0f;
                 level().playSound(null, this, SoundEvents.IRON_GOLEM_HURT, SoundSource.HOSTILE, 30f, 1f);
+                level().broadcastEntityEvent(this, NanoSoldier.HURT_BLOCKED_FLAG);
                 this.hurtDuration = 10;
-                hurtTime = hurtDuration;
+                this.hurtTime = this.hurtDuration;
                 return false;
             } else {
                 float newAmount = Math.max(0, amount - getEnergy() / damageToEnergyMultiplier);
@@ -126,11 +142,11 @@ public class NanoSoldier extends Soldier {
     }
     private void tickSuitModes() {
         // Cloak
-        if (getMode() == SuitMode.CLOAK_ENGAGED){
+        if (getSuitMode() == SuitMode.CLOAK_ENGAGED){
             if (cloakTick > 0) {
                 cloakTick -= CrysisMod.getDelta();
             } else {
-                cloakTick = NanoSoldier.MaxCloakTick;
+                cloakTick = NanoSoldier.MAX_CLOAK_TICK;
                 useEnergy(1);
             }
         }
@@ -139,53 +155,66 @@ public class NanoSoldier extends Soldier {
     @Override
     public boolean doHurtTarget(@NotNull Entity entity) {
         super.doHurtTarget(entity);
-        if (getMode() == SuitMode.MAXIMUM_STRENGTH){
+        if (getSuitMode() == SuitMode.MAXIMUM_STRENGTH){
             useEnergy(20);
         }
         return super.doHurtTarget(entity);
     }
 
 
-    public SuitMode getMode(){
+    public SuitMode getSuitMode(){
        return SuitMode.translateModeFromInt(entityData.get(SUIT_MODE));
     }
+
     public void setSuitMode(SuitMode suitMode) {
-        SuitMode oldMode = getMode();
+        SuitMode oldMode = getSuitMode();
         if (oldMode == suitMode)
             return;
-        if (suitMode == SuitMode.CLOAK_ENGAGED)
-            cloakTick = NanoSoldier.MaxCloakTick;
-        if (suitMode == SuitMode.MAXIMUM_STRENGTH) {
-            AttributeInstance attack = getAttribute(Attributes.ATTACK_DAMAGE);
+        if (suitMode == SuitMode.CLOAK_ENGAGED) {
+            cloakTick = NanoSoldier.MAX_CLOAK_TICK;
+        } else if (suitMode == SuitMode.MAXIMUM_STRENGTH) {
+            this.enableStrengthBuffs();
+        } else if (oldMode == SuitMode.MAXIMUM_STRENGTH) {
+            this.disableStrengthBuffs();
+        }
+        entityData.set(SUIT_MODE, SuitMode.translateModeToInt(suitMode));
+    }
+
+    private void enableStrengthBuffs() {
+        AttributeInstance attack = getAttribute(Attributes.ATTACK_DAMAGE); {
             if (attack != null)
                 if (!attack.hasModifier(MAXIMUM_STRENGTH_ATTACK_BOOST))
                     attack.addTransientModifier(MAXIMUM_STRENGTH_ATTACK_BOOST);
-            AttributeInstance knockback = getAttribute(Attributes.ATTACK_KNOCKBACK);
+        }
+        AttributeInstance knockback = getAttribute(Attributes.ATTACK_KNOCKBACK); {
             if (knockback != null)
                 if (!knockback.hasModifier(MAXIMUM_STRENGTH_KNOCKBACK_BOOST))
                     knockback.addTransientModifier(MAXIMUM_STRENGTH_KNOCKBACK_BOOST);
-            AttributeInstance jump = getAttribute(Attributes.ATTACK_DAMAGE);
+        }
+        AttributeInstance jump = getAttribute(Attributes.JUMP_STRENGTH); {
             if (jump != null) {
                 if (!jump.hasModifier(MAXIMUM_STRENGTH_JUMP_BOOST))
                     jump.addTransientModifier(MAXIMUM_STRENGTH_JUMP_BOOST);
             }
-        } else if (oldMode == SuitMode.MAXIMUM_STRENGTH) {
-            AttributeInstance attack = getAttribute(Attributes.ATTACK_DAMAGE);
-            if (attack != null)
-                if (attack.hasModifier(MAXIMUM_STRENGTH_ATTACK_BOOST))
-                    attack.removeModifier(MAXIMUM_STRENGTH_ATTACK_BOOST);
-            AttributeInstance knockback = getAttribute(Attributes.ATTACK_KNOCKBACK);
-            if (knockback != null)
-                if (knockback.hasModifier(MAXIMUM_STRENGTH_KNOCKBACK_BOOST))
-                    knockback.removeModifier(MAXIMUM_STRENGTH_KNOCKBACK_BOOST);
-            AttributeInstance jump = getAttribute(Attributes.ATTACK_DAMAGE);
-            if (jump != null) {
-                if (jump.hasModifier(MAXIMUM_STRENGTH_JUMP_BOOST))
-                    jump.removeModifier(MAXIMUM_STRENGTH_JUMP_BOOST);
-            }
         }
-        entityData.set(SUIT_MODE, SuitMode.translateModeToInt(suitMode));
     }
+
+    private void disableStrengthBuffs() {
+        AttributeInstance attack = getAttribute(Attributes.ATTACK_DAMAGE);
+        if (attack != null)
+            if (attack.hasModifier(MAXIMUM_STRENGTH_ATTACK_BOOST))
+                attack.removeModifier(MAXIMUM_STRENGTH_ATTACK_BOOST);
+        AttributeInstance knockback = getAttribute(Attributes.ATTACK_KNOCKBACK);
+        if (knockback != null)
+            if (knockback.hasModifier(MAXIMUM_STRENGTH_KNOCKBACK_BOOST))
+                knockback.removeModifier(MAXIMUM_STRENGTH_KNOCKBACK_BOOST);
+        AttributeInstance jump = getAttribute(Attributes.JUMP_STRENGTH);
+        if (jump != null) {
+            if (jump.hasModifier(MAXIMUM_STRENGTH_JUMP_BOOST))
+                jump.removeModifier(MAXIMUM_STRENGTH_JUMP_BOOST);
+        }
+    }
+
     protected float getEnergy(){
         return this.entityData.get(ENERGY);
     }
@@ -194,23 +223,23 @@ public class NanoSoldier extends Soldier {
     }
     protected void useEnergy(float amount) {
         this.energyReloadCooldown = NanosuitUtilities.RECHARGE_TIMER_MAX_VALUE;
-        this.entityData.set(ENERGY, getEnergy()-amount);
+        this.entityData.set(ENERGY, Math.max(getEnergy()-amount, 0));
     }
     protected void gainEnergy(float amount) {
-        this.entityData.set(ENERGY, getEnergy()+amount);
+        this.entityData.set(ENERGY, Math.min(getEnergy()+amount, 100));
     }
 
     public int getOverlayAlpha() {
-    	SuitMode mode = getMode();
+    	SuitMode mode = getSuitMode();
         if (mode == SuitMode.CLOAK_ENGAGED || mode == SuitMode.NULL)
             return 0;
         else if (mode == SuitMode.MAXIMUM_ARMOR) {
             if (this.hurtTime == 0)
                 return 0;
-            else if (this.hurtTime == this.hurtDuration) {
-                this.hurtDuration *= 2;
-                this.hurtDuration += 1;
-                this.hurtTime *= 2;
+            else if (this.hurtTime == this.hurtDuration) { // make it last longer
+                this.hurtDuration *= 2; // increase the duration
+                this.hurtDuration += 1; // make sure the duration is one greater than the hurt time because otherwise we would be back here next call
+                this.hurtTime *= 2; // then increase the hurt time
             }
             if (this.hurtDuration == 0)
                 return 0;
@@ -226,12 +255,13 @@ public class NanoSoldier extends Soldier {
         }
     }
     public Color getOverlayColor() {
-    	SuitMode mode = getMode();
-    	Color color = new Color(mode.getThemeColor().getRed(),
-				    			mode.getThemeColor().getGreen(),
-				    			mode.getThemeColor().getBlue(),
-				    			this.getOverlayAlpha());
-        return color;
+    	SuitMode mode = getSuitMode();
+        return new Color(
+            mode.getThemeColor().getRed(),
+            mode.getThemeColor().getGreen(),
+            mode.getThemeColor().getBlue(),
+            this.getOverlayAlpha()
+        );
     }
 
 }

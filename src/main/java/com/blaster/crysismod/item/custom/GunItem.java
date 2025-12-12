@@ -22,6 +22,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
@@ -32,16 +33,11 @@ import java.util.Random;
 
 public class GunItem extends Item {
 
-    private interface InventoryTick {
-        void tick(ItemStack stack);
-    }
-	
 	public static final String AMMO_NBT_FLAG = "Ammo";
 	
     protected Random random = new Random();
     public GunProperties properties;
     public boolean critShot = false, isRapidFire = false, isBurstFire = false, renderOverlay = false;
-    private InventoryTick inventoryTickMethod = (ItemStack stack)->{};
 
     public GunItem(GunProperties properties) {
         super(properties);
@@ -54,7 +50,7 @@ public class GunItem extends Item {
     }
 
     @Override
-    public void inventoryTick(ItemStack pStack, Level pLevel, Entity pEntity, int pSlotId, boolean pIsSelected) {
+    public void inventoryTick(@NotNull ItemStack pStack, @NotNull Level pLevel, @NotNull Entity pEntity, int pSlotId, boolean pIsSelected) {
         super.inventoryTick(pStack, pLevel, pEntity, pSlotId, pIsSelected);
         if (pLevel.isClientSide()) {
             float cooldown = GunCooldowns.getCooldown(pSlotId);
@@ -114,7 +110,7 @@ public class GunItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> components, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> components, @NotNull TooltipFlag flag) {
         CompoundTag nbt = stack.getOrCreateTag();
         components.add(Component.literal("Ammo: "+ (nbt.contains(AMMO_NBT_FLAG) ? nbt.getInt(AMMO_NBT_FLAG) : "???")).withStyle(ChatFormatting.GRAY));
         super.appendHoverText(stack, level, components, flag);
@@ -133,9 +129,9 @@ public class GunItem extends Item {
     }
 
     @Override
-    public int getBarColor(ItemStack stack) {
+    public int getBarColor(@NotNull ItemStack pStack) {
         float stackMaxAmmo = properties.getClipSize();
-        float f = Math.max(0.0F, ((float) getAmmoAmount(stack)) / stackMaxAmmo);
+        float f = Math.max(0.0F, ((float) getAmmoAmount(pStack)) / stackMaxAmmo);
         return Mth.hsvToRgb(f / 3.0F, 1.0F, 1.0F);
     }
 
@@ -144,10 +140,14 @@ public class GunItem extends Item {
         return (stack.hasTag() && stack.getTag().contains(AMMO_NBT_FLAG) && stack.getTag().getInt(AMMO_NBT_FLAG) > 0) || isInfinite() || player.isCreative();
     }
 
-    public int getAmmoAmount(ItemStack stack){
-        CompoundTag tag = stack.getTag();
+    public int getAmmoAmount(ItemStack pStack){
+        CompoundTag tag = pStack.getTag();
         return tag.contains(AMMO_NBT_FLAG) ? tag.getInt(AMMO_NBT_FLAG) : 0;
     }
+    public boolean hasAmmo(ItemStack pStack) {
+        return getAmmoAmount(pStack) != 0;
+    }
+
     public GunProperties getProperties(){
         return properties;
     }

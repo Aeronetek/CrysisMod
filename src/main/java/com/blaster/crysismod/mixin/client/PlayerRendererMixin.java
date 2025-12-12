@@ -21,7 +21,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
-import org.joml.Vector3f;
+import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -33,7 +33,7 @@ import java.awt.*;
 @Mixin(PlayerRenderer.class)
 public abstract class PlayerRendererMixin {
 
-    boolean hasNanosuit = false;
+    boolean hasNanosuitChestplate = false;
 
     // an easy way to cast this to a PlayerRenderer
     PlayerRenderer getThis() {
@@ -41,9 +41,9 @@ public abstract class PlayerRendererMixin {
     }
 
     @ModifyVariable(method = "renderHand", at = @At("HEAD"), argsOnly = true, ordinal = 0)
-    public ModelPart modifyModelBeforeRenderHand(ModelPart pRendererArm, PoseStack pPoseStack, MultiBufferSource pBuffer, int pCombinedLight, AbstractClientPlayer pPlayer, ModelPart pRendererArmwear) {
-        hasNanosuit = NanosuitUtilities.hasANanosuitArmorSet(pPlayer);
-        if (hasNanosuit) {
+    public ModelPart modifyModelBeforeRenderHand(ModelPart pRendererArm, PoseStack pPoseStack, MultiBufferSource pBuffer, int pCombinedLight, @NotNull AbstractClientPlayer pPlayer, ModelPart pRendererArmwear) {
+        hasNanosuitChestplate = NanosuitUtilities.hasANanosuitChestplate(pPlayer);
+        if (hasNanosuitChestplate) {
             if (pRendererArm == getThis().getModel().leftArm)
                 return ClientProxy.getFirstPersonNanosuitModel().leftArm;
             return ClientProxy.getFirstPersonNanosuitModel().rightArm;
@@ -63,10 +63,20 @@ public abstract class PlayerRendererMixin {
             ItemStack stack = NanosuitUtilities.getNanosuitChestItemStack(pPlayer);
             if (stack == null)
                 return;
-            NanosuitItem item = (NanosuitItem) stack.getItem();
+
             Nanosuit nanosuit = NanosuitUtilities.getNanosuit(pPlayer);
-            if (nanosuit == null)
+            if (nanosuit == null) {
+                if (hasNanosuitChestplate) {
+                    NanosuitItem item = (NanosuitItem) stack.getItem();
+                    pRendererArm.xRot = 0.0F;
+                    pRendererArm.render(pPoseStack, pBuffer.getBuffer(RenderType.entitySolid(new ResourceLocation(item.getArmorTexture(stack, pPlayer, EquipmentSlot.CHEST, "")))), pCombinedLight, OverlayTexture.NO_OVERLAY);
+
+                    ci.cancel();
+                }
                 return;
+            }
+
+            NanosuitItem item = (NanosuitItem) stack.getItem();
 
             pRendererArm.xRot = 0.0F;
             pRendererArm.render(pPoseStack, pBuffer.getBuffer(RenderType.entitySolid(new ResourceLocation(item.getArmorTexture(stack, pPlayer, EquipmentSlot.CHEST, "")))), pCombinedLight, OverlayTexture.NO_OVERLAY);
@@ -79,7 +89,7 @@ public abstract class PlayerRendererMixin {
             } pRendererArm.offsetScale(NanosuitModel.INVERSE_SCALE_FACTOR_FOR_OVERLAY);
 
             ci.cancel();
-        } else if (hasNanosuit) {
+        } else if (hasNanosuitChestplate) {
             if (!pPoseStack.clear()) {
                 // delete a pose
                 pPoseStack.popPose();

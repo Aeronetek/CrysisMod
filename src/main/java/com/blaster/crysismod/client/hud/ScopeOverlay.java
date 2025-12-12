@@ -18,15 +18,15 @@ public class ScopeOverlay {
     );
 
     public static final IGuiOverlay SNIPER_SCOPE_OVERLAY = ((gui, graphics, partialTick, width, height) -> {
-        Minecraft instance = Minecraft.getInstance();
-		final Player player = instance.player;
-        if (player != null && GunEvents.UsingPrecisionRifleItem(player) && GunEvents.deleteMegunItem.renderOverlay) {
-
-            if (height < width) {
-                Graphics2D.draw(graphics.pose(), SCOPE_RESOURCE, width / 2.f - height / 2.f, 0, height, height);
-            } else {
-                Graphics2D.draw(graphics.pose(), SCOPE_RESOURCE, 0, height - width, width, width);
-            }
-        }
+//        Minecraft instance = Minecraft.getInstance();
+//		final Player player = instance.player;
+//        if (player != null && GunEvents.UsingPrecisionRifleItem(player) && GunEvents.deleteMegunItem.renderOverlay) {
+//
+//            if (height < width) {
+//                Graphics2D.draw(graphics.pose(), SCOPE_RESOURCE, width / 2.f - height / 2.f, 0, height, height);
+//            } else {
+//                Graphics2D.draw(graphics.pose(), SCOPE_RESOURCE, 0, height - width, width, width);
+//            }
+//        }
     });
 }
