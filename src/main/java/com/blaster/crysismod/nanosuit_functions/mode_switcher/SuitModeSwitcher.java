@@ -117,11 +117,11 @@ public class SuitModeSwitcher implements NanosuitHudElement {
         updateOpenCloseAnimation: {
             // update the open/close animation.
             if (isSwitcherClosing) { // close animation
-                opennessPercent = ModMath.Increment(opennessPercent, 0, (float) CrysisMod.getDelta() * 4);
+                opennessPercent = ModMath.Increment(opennessPercent, 0, (float) CrysisMod.GetDelta() * 4);
                 if (opennessPercent == 0)
                     isSwitcherClosing = false;
             } else if (opennessPercent < 1) { // open Animation
-                opennessPercent = ModMath.Increment(opennessPercent, 1, (float) CrysisMod.getDelta() * 4);
+                opennessPercent = ModMath.Increment(opennessPercent, 1, (float) CrysisMod.GetDelta() * 4);
             }
 
             for (SuitModeSwitcherElement element : elements) {
@@ -168,7 +168,7 @@ public class SuitModeSwitcher implements NanosuitHudElement {
 
     protected void onSwitcherClose(Player player) {
         if (selectedElement != null)
-            SuitModeSwitchC2SPacket.send(player, selectedElement.getSuitMode());
+            SuitModeSwitchC2SPacket.Send(player, selectedElement.getSuitMode());
     }
 
     // returns which SuitModeSwitcherElement is being pointed at.

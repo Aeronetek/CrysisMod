@@ -1,6 +1,0 @@
-{
-  "type": "forge:add_features",
-  "biomes": "#crysismod:has_bush",
-  "features": "crysismod:bush_placed",
-  "step": "vegetal_decoration"
-}

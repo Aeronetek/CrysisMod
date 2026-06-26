@@ -1,10 +1,8 @@
 package com.blaster.crysismod.entity.dummy;
 
-import com.blaster.crysismod.block.custom.EntityHidingBushBlock;
-import com.blaster.crysismod.capabilities.suit_mode.SuitModeProvider;
+import com.blaster.crysismod.mixin_interfaces.ICrysisModPlayer;
+import com.blaster.crysismod.nanosuit_functions.Nanosuit;
 import com.blaster.crysismod.nanosuit_functions.SuitMode;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Vec3i;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
@@ -20,6 +18,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -61,7 +60,7 @@ public class CloakDummy extends Mob {
 
     public void becomeTargetOf(Mob mob){
         List<Player> nearByPlayers = level().getEntitiesOfClass(Player.class, mob.getBoundingBox().inflate(mob.getAttributeValue(Attributes.FOLLOW_RANGE)));
-        boolean shouldDistractEnemy = nearByPlayers.size() == 1 && nearByPlayers.get(0) == getOwner() || nearByPlayers.size() == 0;
+        boolean shouldDistractEnemy = nearByPlayers.size() == 1 && nearByPlayers.get(0) == getOwner() || nearByPlayers.isEmpty();
         if (shouldDistractEnemy) {
             mob.setTarget(this);
             if (!targetingMobs.contains(mob))
@@ -73,7 +72,7 @@ public class CloakDummy extends Mob {
     public void tick() {
         super.tick();
 
-        LivingEntity owner = getOwner();
+        Player owner = this.getOwner();
 
         for (Mob mob : targetingMobs) {
             if (mob.getTarget() != this) {
@@ -81,12 +80,12 @@ public class CloakDummy extends Mob {
             }
         }
         // we don't need to keep around a dummy with no owner
-        if (owner == null)
+        if (owner == null || !ICrysisModPlayer.Cast(owner).hasNanosuit()) {
             this.discard();
-        else
+        } else {
+            Nanosuit suit = ICrysisModPlayer.Cast(owner).getNanosuit();
             // but if he lives then lets check if the owner still needs hiding.
-            owner.getCapability(SuitModeProvider.SUIT_MODE).ifPresent(suitModeCapability -> {
-            if (suitModeCapability.getMode() != SuitMode.CLOAK_ENGAGED && !(owner.level().getBlockState(new BlockPos(new Vec3i((int) owner.getEyePosition().x, (int) owner.getEyePosition().y, (int) owner.getEyePosition().z))).getBlock() instanceof EntityHidingBushBlock)){
+            if (!suit.isCloak()) {
                 ownerVisibleTicks++;
                 if (ownerVisibleTicks == 20)
                     isOwnerVisible = true;
@@ -99,12 +98,12 @@ public class CloakDummy extends Mob {
                     double differenceZ = mob.getZ() - owner.getZ();
                     // as long as the player is close enough for the mob to see we want them to see him when he becomes visible
                     boolean isCloseEnoughToSeePlayer = differenceX < mob.getAttributeValue(Attributes.FOLLOW_RANGE) && differenceZ < mob.getAttributeValue(Attributes.FOLLOW_RANGE) && differenceY < mob.getAttributeValue(Attributes.FOLLOW_RANGE);
-                    if (isCloseEnoughToSeePlayer && !(owner.level().getBlockState(new BlockPos(new Vec3i((int) owner.getEyePosition().x, (int) owner.getEyePosition().y, (int) owner.getEyePosition().z))).getBlock() instanceof EntityHidingBushBlock))
+                    if (isCloseEnoughToSeePlayer)
                         mob.setTarget(owner);
                 }
                 this.discard();
             }
-        });
+        }
     }
 
     @Override
@@ -112,14 +111,14 @@ public class CloakDummy extends Mob {
         return false;
     }
     @Override
-    public boolean hurt(DamageSource source, float amount) {
+    public boolean hurt(@NotNull DamageSource source, float amount) {
         return false;
     }
 
-    public LivingEntity getOwner() {
+    public Player getOwner() {
         Entity entity = level().getEntity(this.entityData.get(OWNER));
-        if (entity instanceof LivingEntity livingEntity)
-            return livingEntity;
+        if (entity instanceof Player player)
+            return player;
         return null;
     }
 
@@ -128,7 +127,7 @@ public class CloakDummy extends Mob {
     }
 
     @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
+    public @NotNull Packet<ClientGamePacketListener> getAddEntityPacket() {
         return new ClientboundAddEntityPacket(this);
     }
 }

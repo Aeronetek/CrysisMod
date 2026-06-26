@@ -34,7 +34,7 @@ public class TriggerPlayerAnimationS2CPacket {
         NetworkEvent.Context context = supplier.get();
         context.enqueueWork(() -> {
 
-            Level level = CrysisMod.getProxy().getLevel();
+            Level level = CrysisMod.GetProxy().getLevelOverworld();
             Player player = level.getPlayerByUUID(this.player);
 
             if (player != null) {

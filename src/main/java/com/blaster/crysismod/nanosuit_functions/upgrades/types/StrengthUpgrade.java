@@ -1,19 +1,15 @@
 package com.blaster.crysismod.nanosuit_functions.upgrades.types;
 
-import com.blaster.crysismod.CrysisMod;
-import com.blaster.crysismod.client.render.screen.Texture;
-import com.blaster.crysismod.nanosuit_functions.upgrades.NanoSuitUpgrade;
+import com.blaster.crysismod.nanosuit_functions.upgrades.NanosuitUpgrade;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
 
-public class StrengthUpgrade extends NanoSuitUpgrade {
+public class StrengthUpgrade extends NanosuitUpgrade {
     final float punchMultiplier, jumpMultiplier;
     final float punchEnergyDrainMultiplier, jumpEnergyDrainMultiplier;
 
     public StrengthUpgrade(Component name, float punchMultiplier, float jumpMultiplier, float punchEnergyDrainMultiplier, float jumpEnergyDrainMultiplier, int price) {
-        super(name, price);
-        this.texture = new Texture(new ResourceLocation(CrysisMod.MODID, "textures/gui/upgrade_menu/upgrade_icons.png"), 256, 256, 64, 64, 64, 64);
+        super(name, price, NanosuitUpgrade.ICON_SPRITES.createSubImage(64, 64, 64, 64));
         this.punchMultiplier = punchMultiplier;
         this.punchEnergyDrainMultiplier = punchEnergyDrainMultiplier;
         this.jumpMultiplier = jumpMultiplier;

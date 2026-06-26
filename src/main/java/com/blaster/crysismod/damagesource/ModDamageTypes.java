@@ -5,16 +5,13 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstapContext;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.damagesource.DamageEffects;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.level.Level;
 
 public class ModDamageTypes {
 
-    public static ResourceKey<DamageType> BULLETs = registerKey("bullets");
-
     public static void bootstrap(BootstapContext<DamageType> context) {
-        context.register(BULLETs, new DamageType("bullets", 0.1F, DamageEffects.HURT));
+
     }
 
     public static DamageType getDamageType(ResourceKey<DamageType> key, Level level){

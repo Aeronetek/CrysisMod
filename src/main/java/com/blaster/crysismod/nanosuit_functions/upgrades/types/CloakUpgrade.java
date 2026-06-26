@@ -1,20 +1,15 @@
 package com.blaster.crysismod.nanosuit_functions.upgrades.types;
 
-import com.blaster.crysismod.CrysisMod;
-import com.blaster.crysismod.client.render.screen.Texture;
-import com.blaster.crysismod.nanosuit_functions.upgrades.NanoSuitUpgrade;
+import com.blaster.crysismod.nanosuit_functions.upgrades.NanosuitUpgrade;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
 
-public class CloakUpgrade extends NanoSuitUpgrade {
+public class CloakUpgrade extends NanosuitUpgrade {
 
     private final float cloakDrainMultiplier;
 
     public CloakUpgrade(Component name, float cloakDrainMultiplier, int price) {
-        super(name, price);
-        this.texture = new Texture(new ResourceLocation(CrysisMod.MODID, "textures/gui/upgrade_menu/upgrade_icons.png"), 256, 256, 64, 0, 64, 64);
-
+        super(name, price, ICON_SPRITES.createSubImage(64, 0, 64, 64));
         this.cloakDrainMultiplier = cloakDrainMultiplier;
     }
 

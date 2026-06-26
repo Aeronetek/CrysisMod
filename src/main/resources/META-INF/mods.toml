@@ -54,10 +54,7 @@ authors="N2_Blaster" #optional
 description='''
     This is a mod based on the first person shooter series Crysis.
 
-    In this mod, you will be able to craft the nanosuit, unlock powerful upgrades, 
-    and new long ranged weapons. 
-
-    And of course, there are lots of explosions!
+    In this mod, you will be able to craft the nanosuit, and unlock powerful upgrades.
 '''
 # A dependency - use the . to indicate dependency for a specific modid. Dependencies are optional.
 [[dependencies.crysismod]] #optional

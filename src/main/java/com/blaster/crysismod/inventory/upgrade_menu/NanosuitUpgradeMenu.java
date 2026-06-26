@@ -3,9 +3,9 @@ package com.blaster.crysismod.inventory.upgrade_menu;
 import com.blaster.crysismod.inventory.ModMenuTypes;
 import com.blaster.crysismod.item.ModItems;
 import com.blaster.crysismod.item.custom.NanosuitItem;
+import com.blaster.crysismod.nanosuit_functions.Nanosuit;
 import com.blaster.crysismod.nanosuit_functions.NanosuitUtilities;
 import com.blaster.crysismod.nanosuit_functions.upgrades.types.NanosuitArmorUpgrade;
-import com.blaster.crysismod.networking.packet.C2S.ArsenalMenuSyncC2SPacket;
 import com.blaster.crysismod.networking.packet.C2S.NanosuitUpgradeMenuSyncC2SPacket;
 import com.blaster.crysismod.ui.NanosuitUpgradeButton;
 import net.minecraft.network.FriendlyByteBuf;
@@ -52,20 +52,27 @@ public class NanosuitUpgradeMenu extends AbstractContainerMenu {
         this.level = inv.player.level();
     }
 
+    @Override
+    public void removed(Player pPlayer) {
+        Nanosuit nanosuit = NanosuitUtilities.GetNanosuit(player);
+        if (nanosuit != null)
+            nanosuit.upgradeMenuClosedBothSides();
+        super.removed(pPlayer);
+    }
+
     //===================================================================
     // Network
     //===================================================================
 
     public void receivePacket(NanosuitUpgradeMenuSyncC2SPacket packet) {
-        if (currentPage == NanosuitUpgradeScreen.UpgradePage.Armor) {
-            if (this.armorUpgrade != null)
-                this.armorUpgrade = packet.armorUpgrade;
-        }
-
+        this.currentPage = packet.currentPage;
         this.selectedItem = packet.selectedItem;
         this.selectedUpgradeIndex = packet.selectedUpgradeIndex;
-        this.currentPage = packet.currentPage;
         this.unlockConflicingUpgrades = packet.unlockConflicingUpgrades;
+
+        if (this.currentPage == NanosuitUpgradeScreen.UpgradePage.Armor) {
+            this.armorUpgrade = packet.armorUpgrade;
+        }
     }
 
     //===================================================================
@@ -88,7 +95,7 @@ public class NanosuitUpgradeMenu extends AbstractContainerMenu {
     // Server Functions
     //===================================================================
 
-    public boolean trySpendNanocatalyst(Player player, int price) {
+    public boolean trySpendNanocatalystBothSides(Player player, int price) {
         int nanoCatalystItemCount = this.getNanoCatalystItemCount(player);
 
         if (nanoCatalystItemCount < price) {
@@ -119,22 +126,22 @@ public class NanosuitUpgradeMenu extends AbstractContainerMenu {
     public boolean clickMenuButton(Player pPlayer, int pId) {
         ButtonActions button = ButtonActions.values()[pId];
         switch (button) {
-            case Unlock -> this.unlockUpgrade();
-            case Enable -> this.enableUpgrade();
-            case Disable -> this.disableUpgrade();
+            case Unlock -> this.unlockUpgradeBothSides();
+            case Enable -> this.setUpgradeEnabledBothSides(true);
+            case Disable -> this.setUpgradeEnabledBothSides(false);
         }
         return true;
     }
 
-    public void unlockUpgrade() {
+    public void unlockUpgradeBothSides() {
         Player player = this.player;
 
-        if (!NanosuitUtilities.hasANanosuitArmorSet(this.player)) {
+        if (!NanosuitUtilities.HasANanosuitArmorSet(this.player)) {
             Logger.getLogger("NanosuitUpgradeScreen").warning("player in NanosuitUpgradeScreen did not have a nanosuit");
             return;
         }
 
-        ItemStack[] nanosuit = NanosuitUtilities.getFullSuit(player);
+        ItemStack[] nanosuit = NanosuitUtilities.GetFullSuit(player);
 
         if (this.selectedItem == -1) return;
 
@@ -149,10 +156,10 @@ public class NanosuitUpgradeMenu extends AbstractContainerMenu {
             // calculate if the player has enough nanoCatalysts to purchase the upgrade
             int price = item.getUpgrades()[this.selectedUpgradeIndex].getPrice();
 
-            if (!this.trySpendNanocatalyst(player, price))
+            if (!this.trySpendNanocatalystBothSides(player, price))
                 return;
 
-            item.unlockSuitUpgrade(player, stack, item.getEquipmentSlot(), this.selectedUpgradeIndex);
+            item.unlockSuitUpgradeBothSides(player, stack, item.getEquipmentSlot(), this.selectedUpgradeIndex);
 
         } else {
             if (this.armorUpgrade == null)
@@ -174,10 +181,10 @@ public class NanosuitUpgradeMenu extends AbstractContainerMenu {
                     // calculate if the player has enough nanoCatalysts to purchase the upgrade
                     int price = this.armorUpgrade.getPrice();
 
-                    if (!this.trySpendNanocatalyst(player, price))
+                    if (!this.trySpendNanocatalystBothSides(player, price))
                         return;
 
-                    this.armorUpgrade.unlockUpgrade(player, stack, item.getEquipmentSlot(), true);
+                    this.armorUpgrade.unlockArmorUpgradeClient(player, stack, item.getEquipmentSlot(), true);
                 } else {
                     return;
                 }
@@ -185,10 +192,10 @@ public class NanosuitUpgradeMenu extends AbstractContainerMenu {
                 // calculate if the player has enough nanoCatalysts to purchase the upgrade
                 int price = this.armorUpgrade.getPrice();
 
-                if (!this.trySpendNanocatalyst(player, price))
+                if (!this.trySpendNanocatalystBothSides(player, price))
                     return;
 
-                this.armorUpgrade.unlockUpgrade(player, stack, item.getEquipmentSlot(), false);
+                this.armorUpgrade.unlockArmorUpgradeClient(player, stack, item.getEquipmentSlot(), false);
             }
         }
 
@@ -203,29 +210,91 @@ public class NanosuitUpgradeMenu extends AbstractContainerMenu {
         this.trySetScreenAndCatalystFlashing(NanosuitUpgradeScreen.UpgradeResult.Success);
     }
 
-    public void disableUpgrade() {
+    public void setUpgradeEnabledBothSides(boolean enabled) {
 
         Player player = this.player;
 
-        if (!NanosuitUtilities.hasANanosuitArmorSet(this.player)) {
+        if (!NanosuitUtilities.HasANanosuitArmorSet(this.player)) {
             Logger.getLogger("NanosuitUpgradeScreen").warning("player in NanosuitUpgradeScreen did not have a nanosuit");
             return;
         }
 
-        ItemStack[] nanosuit = NanosuitUtilities.getFullSuit(player);
+        if (this.selectedItem == -1)
+            return;
+
+        ItemStack[] nanosuit = NanosuitUtilities.GetFullSuit(player);
+        ItemStack stack = nanosuit[this.selectedItem];
+
+        NanosuitItem item = (NanosuitItem) stack.getItem();
+
+        if (armorUpgrade != null) {
+            if (!this.setArmorUpgradeEnabled(enabled, stack))
+                return; // failed, conflicts I guess.
+        } else {
+            item.setUpgradeEnabledBothSides(
+                player,
+                stack, // item stack containing the nanosuit item
+                item.getEquipmentSlot(), // the equipment slot contained thereby
+                this.selectedUpgradeIndex, // the index of which upgrade is selected
+                enabled // boolean telling the game whether to enable or disable it
+            );
+        }
+
+        this.player.level().playSound(
+                player,
+                player, // entity location where the sound should be played
+                item.getMaterial().getEquipSound(), // the sound to play
+                SoundSource.PLAYERS, // what setting in options will control this sound
+                2.0f, // volume
+                1.0f // pitch
+        );
+
+        this.trySetScreenFlashing(
+            enabled ? NanosuitUpgradeScreen.UpgradeResult.Success : NanosuitUpgradeScreen.UpgradeResult.Disable
+        );
+    }
+
+    private boolean setArmorUpgradeEnabled(boolean enabled, ItemStack stack) {
+        if (!enabled) {
+            armorUpgrade.onDisable(stack);
+        } else {
+            String conflicts = this.getConflicts(stack, armorUpgrade.upgrade);
+            if (conflicts.isEmpty())
+                armorUpgrade.onEnable(stack);
+            else {
+                if (this.screen != null)
+                    this.screen.openErrorDialog("could not enable upgrade " + armorUpgrade.upgrade.getFullname(armorUpgrade.upgrade.getMaxLevel()).getString() + " because the following incompatible upgrades were enabled: " + conflicts);
+
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /*public void disableUpgradeBothSides() {
+
+        Player player = this.player;
+
+        if (!NanosuitUtilities.HasANanosuitArmorSet(this.player)) {
+            Logger.getLogger("NanosuitUpgradeScreen").warning("player in NanosuitUpgradeScreen did not have a nanosuit");
+            return;
+        }
 
         if (this.selectedItem == -1)
             return;
 
-        NanosuitItem item = (NanosuitItem) nanosuit[this.selectedItem].getItem();
+        ItemStack[] nanosuit = NanosuitUtilities.GetFullSuit(player);
+        ItemStack stack = nanosuit[this.selectedItem];
+
+        NanosuitItem item = (NanosuitItem) stack.getItem();
 
         if (armorUpgrade != null) {
-            armorUpgrade.onDisable(nanosuit[selectedItem]);
+            armorUpgrade.onDisable(stack);
         } else {
 
-            item.setUpgradeEnabled(
+            item.setUpgradeEnabledBothSides(
                     player,
-                    nanosuit[this.selectedItem], // item stack containing the nanosuit item
+                    stack, // item stack containing the nanosuit item
                     item.getEquipmentSlot(), // the equipment slot contained thereby
                     this.selectedUpgradeIndex, // the index of which upgrade is selected
                     false // boolean telling the game whether to enable or disable it
@@ -243,20 +312,21 @@ public class NanosuitUpgradeMenu extends AbstractContainerMenu {
         );
 
         this.trySetScreenFlashing(NanosuitUpgradeScreen.UpgradeResult.Disable);
-    }
+    }*/
 
-    public void enableUpgrade () {
+    /*
+    public void enableUpgradeBothSides() {
 
         Player player = this.player;
 
-        if (!NanosuitUtilities.hasANanosuitArmorSet(this.player)) {
+        if (!NanosuitUtilities.HasANanosuitArmorSet(this.player)) {
             Logger.getLogger("NanosuitUpgradeScreen").warning("player in NanosuitUpgradeScreen did not have a nanosuit");
             return;
         }
 
         if (this.selectedItem == -1) return;
 
-        ItemStack[] nanosuit = NanosuitUtilities.getFullSuit(player);
+        ItemStack[] nanosuit = NanosuitUtilities.GetFullSuit(player);
         ItemStack stack = nanosuit[this.selectedItem];
 
         NanosuitItem item = (NanosuitItem) stack.getItem();
@@ -272,7 +342,7 @@ public class NanosuitUpgradeMenu extends AbstractContainerMenu {
                 return;
             }
         } else {
-            item.setUpgradeEnabled(
+            item.setUpgradeEnabledBothSides(
                     player,
                     stack, // item stack containing the nanosuit item
                     item.getEquipmentSlot(), // the equipment slot contained thereby
@@ -291,6 +361,7 @@ public class NanosuitUpgradeMenu extends AbstractContainerMenu {
         );
         this.trySetScreenFlashing(NanosuitUpgradeScreen.UpgradeResult.Success);
     }
+*/
 
     //===================================================================
     // Utility Functions

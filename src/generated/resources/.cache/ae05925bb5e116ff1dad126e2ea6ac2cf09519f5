@@ -1,11 +1,7 @@
-// 1.20.1	2024-11-29T12:42:07.8867517	Tags for minecraft:block mod id crysismod
+// 1.20.1	2026-05-08T15:58:01.235447706	Tags for minecraft:block mod id crysismod
 35133e95f1c8fdd7a1c21afcc231fc0bffefb9a8 data/forge/tags/blocks/needs_netherite_tool.json
-cad88814588540b40bfcb35432e746a978587876 data/minecraft/tags/blocks/climbable.json
-32c3921eff168bd04912b8e1970e79652a194253 data/minecraft/tags/blocks/features_cannot_replace.json
-a2651973d3f3e5b98f82ab824c3a678fcee535e9 data/minecraft/tags/blocks/mineable/axe.json
-a188bd943ba75ced4de9700ad50288aa0dd80e73 data/minecraft/tags/blocks/mineable/hoe.json
-84375fde4e9606c1a1e8342636bc56305b996c1e data/minecraft/tags/blocks/mineable/pickaxe.json
-77f37706454532093c3d2148fd8eb8b1c6d7aa14 data/minecraft/tags/blocks/mineable/shovel.json
+81a67b79316ff1a1745da9e506b6e1200f970ca2 data/minecraft/tags/blocks/features_cannot_replace.json
+cdb832e855917b6dea53971e147adf67cb8194dc data/minecraft/tags/blocks/mineable/pickaxe.json
 35133e95f1c8fdd7a1c21afcc231fc0bffefb9a8 data/minecraft/tags/blocks/needs_diamond_tool.json
-e662c248dd724828a13aa937526dc9e97104d9ea data/minecraft/tags/blocks/needs_iron_tool.json
-1ef3175911d0377dbdfadb9927e4ec6b3f350891 data/minecraft/tags/blocks/needs_stone_tool.json
+35133e95f1c8fdd7a1c21afcc231fc0bffefb9a8 data/minecraft/tags/blocks/needs_iron_tool.json
+cdb832e855917b6dea53971e147adf67cb8194dc data/minecraft/tags/blocks/needs_stone_tool.json

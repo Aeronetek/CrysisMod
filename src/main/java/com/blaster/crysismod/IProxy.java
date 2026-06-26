@@ -2,35 +2,44 @@ package com.blaster.crysismod;
 
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
 
 public interface IProxy {
 
     /**
-     *  returns true if the 'player' passed in is Minecraft.getInstance().player on client side, and false on server side
+     *  ClientProxy: returns true if the 'player' passed in is Minecraft.getInstance().player.
+     *  ServerProxy: returns false.
      *  Parameters:
      *   - player: the player to test to see if it is Minecraft.getInstance().player
      * **/
     boolean isMainClientPlayer(Player player);
     /**
-     *  returns Minecraft.getInstance().player on client side, and null on server side
+     *  ClientProxy: returns Minecraft.getInstance().player.
+     *  ServerProxy: returns null.
      * **/
     Player getMainClientPlayer();
 
     /**
-     * returns true if the code that is running is on a client (i.e. an instance of minecraft that renders things)
-     * returns false if the code that is running is on a server (i.e. an instance of minecraft that only runs game logic for players to join)
+     *  ClientProxy: returns true.
+     *  ServerProxy: returns false.
      * **/
     boolean isClientSide();
     /**
-     * returns false if the code that is running is on a client (i.e. an instance of minecraft that renders things)
-     * returns true if the code that is running is on a server (i.e. an instance of minecraft that only runs game logic for players to join)
+     *  ClientProxy: returns false.
+     *  ServerProxy: returns true.
      * **/
     boolean isServerSide();
     /**
-     * returns the client side level that is currently in play
-     *  - Note: will be null on the server side
+     *  ClientProxy: returns Minecraft.getInstance().level.
+     *  ServerProxy: returns ServerLifecycleHooks.getCurrentServer().overworld().
      * **/
-    @Nullable Level getLevel();
+    @Nullable Level getLevelOverworld();
+
+    /**
+     *  ClientProxy: unpresses the sprint key if (Minecraft.getInstance().player == player).
+     *  ServerProxy: does nothing
+     * **/
+    void stopMainClientPlayerFromSprintingIfEquals(@NotNull Player player);
 }

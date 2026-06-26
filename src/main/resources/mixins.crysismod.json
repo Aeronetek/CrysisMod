@@ -9,7 +9,7 @@
     "server.EntitySelectorMixin",
     "server.LivingEntityMixin",
     "server.PlayerMixin",
-    "server.ServerLevelMixin",
+    "server.ServerLevelMixin"
   ],
   "client": [
     "client.ClientLevelMixin",
@@ -17,7 +17,6 @@
     "client.HumanoidArmorLayerMixin",
     "client.HumanoidModelMixin",
     "client.ItemInHandRendererMixin",
-    "client.ItemRendererMixin",
     "client.LightTextureMixin",
     "client.PlayerModelMixin",
     "client.PlayerRendererMixin"

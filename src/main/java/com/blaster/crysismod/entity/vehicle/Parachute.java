@@ -1,6 +1,8 @@
 package com.blaster.crysismod.entity.vehicle;
 
+import com.blaster.crysismod.CrysisMod;
 import com.blaster.crysismod.entity.ModEntityTypes;
+import com.blaster.crysismod.mixin_interfaces.ICrysisModPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -12,6 +14,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -20,36 +23,39 @@ import java.util.UUID;
 
 public class Parachute extends Mob {
 
+    enum State {
+        Open,
+        Opening,
+        Closing,
+        Closed,
+    }
+
+    public static final String OWNER_NBT_KEY = "Parachute:Owner";
+
     public static final double MAX_PARACHUTE_FALL_SPEED = -0.1;
+    private static final float MAX_OPENING_TIMER = 1.f;
 
     public static final EntityDataAccessor<Integer> OWNER = SynchedEntityData.defineId(Parachute.class, EntityDataSerializers.INT);
     public static final EntityDataAccessor<Optional<UUID>> OWNER_UUID = SynchedEntityData.defineId(Parachute.class, EntityDataSerializers.OPTIONAL_UUID);
 
-    public static final byte OPEN_ANIMATION_FLAG = (byte) -255,
-                             CLOSE_ANIMATION_FLAG = (byte) -254;
+    public static final byte OPEN_ANIMATION_FLAG = (byte) -254,
+                             CLOSE_ANIMATION_FLAG = (byte) -253;
 
     public final AnimationState openAnimation = new AnimationState(),
                                 closeAnimation = new AnimationState();
 
-    private int openingTimer = 0;
-    private static final int maxOpeningTimer = 20;
+    private float openCloseTimer = 0;
 
-    private int closingTimer = 0;
-    private static final int maxClosingTimer = 20;
+    private State state = State.Closed;
 
-    private boolean open = false;
-    private boolean opening = false;
-    private boolean closing = false;
-
-    public Parachute(Level level) {
-        super(ModEntityTypes.PARACHUTE.get(), level);
-    }
     public Parachute(Level level, LivingEntity owner) {
-        super(ModEntityTypes.PARACHUTE.get(), level);
-        setOwner(owner);
+        this(ModEntityTypes.PARACHUTE.get(), level);
+        this.setOwner(owner);
     }
-    public Parachute(EntityType<Parachute> EntityType, Level level) {
-        super(EntityType, level);
+    public Parachute(EntityType<Parachute> entityType, Level level) {
+        super(entityType, level);
+        if (level.isClientSide)
+            openAnimation.start(this.tickCount);
     }
 
     public static AttributeSupplier.Builder CreateAttributes() {
@@ -64,21 +70,25 @@ public class Parachute extends Mob {
     }
 
     public void open(){
+        if (this.state.ordinal() <= State.Opening.ordinal())
+            return;
+
         Level level = level();
 		if (!level.isClientSide)
-            animateOpen();
+            this.animateOpen();
 
-        opening = true;
-        closing = false;
+        this.state = State.Opening;
     }
 
    public void close(){
-        Level level = level();
-		if (!level.isClientSide)
-            animateClose();
+       if (this.state.ordinal() >= State.Closing.ordinal())
+           return;
 
-        opening = false;
-        closing = true;
+       Level level = level();
+		if (!level.isClientSide)
+            this.animateClose();
+
+        this.state = State.Closing;
     }
 
     @Override
@@ -87,14 +97,14 @@ public class Parachute extends Mob {
             case OPEN_ANIMATION_FLAG -> {
                 if (openAnimation.isStarted())
                     break;
-                closeAnimation.stop();
-                openAnimation.start(this.tickCount);
+                this.closeAnimation.stop();
+                this.openAnimation.start(this.tickCount);
             }
             case CLOSE_ANIMATION_FLAG -> {
-                if (closeAnimation.isStarted())
+                if (this.closeAnimation.isStarted())
                     break;
-                openAnimation.stop();
-                closeAnimation.start(this.tickCount);
+                this.openAnimation.stop();
+                this.closeAnimation.start(this.tickCount);
             }
             default -> {
                 super.handleEntityEvent(flag);
@@ -105,79 +115,94 @@ public class Parachute extends Mob {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        Optional<UUID> optionalUUID = getEntityData().get(OWNER_UUID);
-        optionalUUID.ifPresent(value ->
-                tag.putUUID("Parachute:Owner", value));
+        Optional<UUID> optionalUUID = this.getEntityData().get(OWNER_UUID);
+        optionalUUID.ifPresent(value -> tag.putUUID(OWNER_NBT_KEY, value));
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        getEntityData().set(OWNER_UUID, Optional.of(tag.getUUID("Parachute:Owner")));
+        if (tag.hasUUID(OWNER_NBT_KEY)) {
+            this.getEntityData().set(OWNER_UUID, Optional.of(tag.getUUID(OWNER_NBT_KEY)));
+            this.state = State.Open;
+            this.openCloseTimer = MAX_OPENING_TIMER;
+        }
     }
 
     @Override
     public void tick() {
         super.tick();
 
-        if (!opening && !open)
-            open();
-
-        tickParachuteOpening: {
-
-            if (!opening)
-                break tickParachuteOpening;
-
-            openingTimer++;
-
-            if (openingTimer >= maxOpeningTimer) {
-                open = true;
-                opening = false;
+        switch (this.state) {
+            case Closed -> {
+                if (!this.isRemoved()) {
+                    /*
+                        Cannot put this in constructor as Minecraft will not have synced the entity with clients at that point
+                     */
+                    this.open();
+                }
             }
+            case Opening -> {
+                this.openCloseTimer += (float) CrysisMod.GetDelta();
 
+                if (this.openCloseTimer >= MAX_OPENING_TIMER) {
+                    this.state = State.Open;
+                }
+            }
+            case Closing -> {
+                this.openCloseTimer -= (float) CrysisMod.GetDelta();
+
+                if (this.openCloseTimer <= 0) {
+                    this.state = State.Closed;
+
+                    this.detachFromOwner();
+
+                    this.discard();
+                }
+            }
         }
 
-        tickParachuteClosing: {
-
-            if (!closing)
-                break tickParachuteClosing;
-
-            if (opening)
-                break tickParachuteClosing;
-
-            closingTimer++;
-
-            if (closingTimer >= maxClosingTimer) {
-                closing = false;
-                setRemoved(RemovalReason.DISCARDED);
-            }
-
-        }
-        Entity owner = getOwner();
+        Entity owner = this.getOwner();
         if (owner != null) {
             // do stuff to make it look like the parachute is attatched to it's owner.
             this.setPos(owner.getX(), owner.getY()+owner.getBbHeight()*0.5, owner.getZ());
             this.setRot(owner.getYRot(), (float) Mth.clamp(owner.getXRot(), -0.5, 0.5));
-            if (!closing && !owner.onGround() && !owner.isUnderWater() && owner.isAlive()) {
-                owner.fallDistance = Math.max(fallDistance - 1, 0);
-                owner.setDeltaMovement(this.getLookAngle().x * 0.25, Math.max(owner.getDeltaMovement().y, MAX_PARACHUTE_FALL_SPEED * (owner.isShiftKeyDown() ? 1.5 : 1)), this.getLookAngle().z * 0.25);
+            if (this.state != State.Closing && Parachute.ShouldStayOpen(owner)) {
+                if (owner.getDeltaMovement().y < 0) { // if we're falling
+                    float fallSpeedReduction = (float) (CrysisMod.GetDelta() * 3f);
+                    float targetVelocity = (float) (MAX_PARACHUTE_FALL_SPEED * (owner.isShiftKeyDown() ? 1.5 : 1));
+                    owner.setDeltaMovement(
+                        this.getLookAngle().x * 0.25,
+                        Math.min(owner.getDeltaMovement().y + fallSpeedReduction, targetVelocity),
+                        this.getLookAngle().z * 0.25
+                    );
+                    owner.fallDistance = (float) -(this.getDeltaMovement().y / targetVelocity);
+                }
                 if (owner instanceof LivingEntity entity)
                     entity.walkAnimation.setSpeed(0); // don't walk animate
             } else {
-                close();
+                this.close();
             }
-        } else {
-
-            if (!opening && !open){
-                close();
-            }
-
         }
+    }
+
+    private void detachFromOwner() {
+        Entity owner = this.getOwner();
+        if (owner instanceof Player player) {
+            ICrysisModPlayer modPlayer = ICrysisModPlayer.Cast(player);
+            if (modPlayer.hasNanosuit()) {
+                if (!level().isClientSide)
+                    modPlayer.getNanosuit().setParachute(null);
+            }
+        }
+    }
+
+    private static boolean ShouldStayOpen(Entity owner) {
+        return !owner.onGround() && !owner.isUnderWater() && owner.isAlive();
     }
 
     @Override
     public void remove(RemovalReason reason) {
-        close();
         super.remove(reason);
     }
 
@@ -188,7 +213,7 @@ public class Parachute extends Mob {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        close();
+        this.close();
         return false;
     }
 
@@ -218,7 +243,7 @@ public class Parachute extends Mob {
                 if (optionalUUID.isPresent()) {
                     Entity probableOwner = server.getEntity(optionalUUID.get());
                     if (probableOwner != null)
-                        setOwner(probableOwner);
+                        this.setOwner(probableOwner);
                     return probableOwner;
                 }
             }
@@ -230,7 +255,6 @@ public class Parachute extends Mob {
         if (owner != null) {
             this.setPos(owner.getX(), owner.getY() + owner.getBbHeight() * 0.5, owner.getZ());
             this.setRot(owner.getYRot(), owner.getXRot());
-            owner.fallDistance = 0;
 
             this.entityData.set(OWNER, owner.getId());
             this.entityData.set(OWNER_UUID, Optional.of(owner.getUUID()));

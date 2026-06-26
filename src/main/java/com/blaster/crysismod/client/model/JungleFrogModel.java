@@ -1,8 +1,8 @@
 package com.blaster.crysismod.client.model;
 
 import com.blaster.crysismod.CrysisMod;
-import com.blaster.crysismod.entity.living.JungleFrogEntity;
 import com.blaster.crysismod.client.animations.JungleFrogAnimations;
+import com.blaster.crysismod.entity.living.JungleFrogEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.ArmedModel;

@@ -7,8 +7,6 @@ import net.minecraft.world.level.Level;
 
 public interface PlayerAnimationStates {
 
-    public static final byte CLAP_ANIMATION_ID = 0;
-    public static final byte LOOK_AROUND_ANIMATION_ID = 1;
     public static final byte AIR_STOMP_BEGIN_ANIMATION_ID = 2;
     public static final byte AIR_STOMP_END_ANIMATION_ID = 3;
     public static final byte PULL_UP_ANIMATION_ID = 4;
@@ -16,9 +14,7 @@ public interface PlayerAnimationStates {
     float getAirstompSpeed();
     void setAirstompSpeed(float speed);
 
-    AnimationState getClapState();
     AnimationState getPullUp();
-    ModPlayerAnimationState getLookAroundState();
     ModPlayerAnimationState getAirStompBegin();
     ModPlayerAnimationState getAirStompEnd();
 
@@ -31,13 +27,11 @@ public interface PlayerAnimationStates {
 
     // returns true if any animation is running.
     default boolean hasActiveAnimation(){
-        return getClapState().isStarted() || getPullUp().isStarted() || getLookAroundState().isStarted() || getAirStompEnd().isStarted() || getAirStompBegin().isStarted();
+        return getPullUp().isStarted() || getAirStompEnd().isStarted() || getAirStompBegin().isStarted();
     }
 
     default void handleAnimationPacket(byte animationId) {
         switch (animationId) {
-            case CLAP_ANIMATION_ID -> getClapState().start((int) getAnimationTicks());
-            case LOOK_AROUND_ANIMATION_ID -> getLookAroundState().start((int) getAnimationTicks());
             case AIR_STOMP_END_ANIMATION_ID -> { getAirStompBegin().stop(); getAirStompEnd().start((int) getAnimationTicks()); }
             case AIR_STOMP_BEGIN_ANIMATION_ID -> {
                 Player player = this.getPlayer();
@@ -53,7 +47,7 @@ public interface PlayerAnimationStates {
                 }
 
                 this.setAirstompSpeed(
-                        Math.max(20.0f / height, 1.0f)
+                    Math.max(20.0f / height, 1.0f)
                 );
 
             }

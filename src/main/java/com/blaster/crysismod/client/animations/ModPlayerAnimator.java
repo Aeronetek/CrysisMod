@@ -7,7 +7,6 @@ import net.minecraft.client.animation.Keyframe;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.AnimationState;
 import org.joml.Vector3f;
 
 import java.util.List;

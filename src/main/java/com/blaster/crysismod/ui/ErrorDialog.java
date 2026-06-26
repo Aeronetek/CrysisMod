@@ -11,12 +11,13 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
+import org.lwjgl.glfw.GLFW;
 
 import java.awt.*;
 
 public class ErrorDialog extends AbstractWidget {
-    public static float ButtonWidthPercent = 0.5f;
-    public static float ButtonHeightPercent = 0.2f;
+    public static final int PROCEED_BUTTON_INDEX = 0;
+    public static final int CANCEL_BUTTON_INDEX = 1;
 
     public NanosuitUpgradeButton[] buttons;
     public NanosuitUpgradeScreen parent;
@@ -41,13 +42,15 @@ public class ErrorDialog extends AbstractWidget {
         pGuiGraphics.setColor(1.0F, 1.0F, 1.0F, this.alpha);
         RenderSystem.enableBlend();
 
+        final float padding = this.getHeight() * 0.2f;
+
         if (this.percentOpened < 1.0f || closing) {
             if (closing) {
-                this.percentOpened -= CrysisMod.getDelta();
+                this.percentOpened -= (float) (CrysisMod.GetDelta() * 2.f);
                 if (this.percentOpened < 0.0f)
                     this.percentOpened = 0.0f;
             } else {
-                this.percentOpened += CrysisMod.getDelta();
+                this.percentOpened += (float) (CrysisMod.GetDelta() * 2.f);
                 if (this.percentOpened > 1.0f)
                     this.percentOpened = 1.0f;
             }
@@ -70,39 +73,44 @@ public class ErrorDialog extends AbstractWidget {
                     Minecraft.getInstance().font,
                     this.getMessage(),
                     (int) (this.getX() + this.getWidth() * 0.5f),
-                    (int) y,
+                    (int) (y + padding),
                     this.getWidth(),
-                    ModColors.MenuText.getRGB()
+                    ModColors.MENU_TEXT.getRGB()
             );
             RenderSystem.disableScissor();
 
             return;
         }
 
-        Graphics2D.fillRect(pGuiGraphics, this.getX(), this.getY(), this.getWidth(), this.getHeight(), ModColors.ErrorDialogColor);
+        Graphics2D.fillRect(pGuiGraphics, this.getX(), this.getY(), this.getWidth(), this.getHeight(), ModColors.ERROR_DIALOG_COLOR);
         Graphics2D.drawCenteredXWordWrap(
                 pGuiGraphics,
                 Minecraft.getInstance().font,
                 this.getMessage(),
                 (int) (this.getX() + this.getWidth() * 0.5f),
-                this.getY(),
+                (int) (this.getY() + padding),
                 this.getWidth(),
-                ModColors.MenuText.getRGB()
+                ModColors.MENU_TEXT.getRGB()
         );
 
-        int numberOfButtonsToMoveBy = this.buttons.length - 1;
+        final int numberOfButtonsToMoveBy = this.buttons.length - 1;
 
-        float buttonWidth = this.getWidth() * 0.33f;
+        final float buttonSpacing = 15;
+
+        float buttonWidth = this.getWidth() * 0.25f;
         float buttonHeight = buttonWidth * 0.1f;
-        float buttonX = this.getX() + (this.getWidth() * 0.5f) - (buttonWidth * 0.5f) - (buttonWidth * 0.5f * numberOfButtonsToMoveBy * 1.1f);
-        float buttonY = this.getY() + this.getHeight() - buttonHeight;
+        float buttonX = this.getX()
+                + (this.getWidth() * 0.5f)
+                - (buttonWidth * numberOfButtonsToMoveBy)
+                - (buttonSpacing * numberOfButtonsToMoveBy);
+        float buttonY = this.getY() + this.getHeight() - buttonHeight - padding;
 
         for (NanosuitUpgradeButton button : this.buttons) {
             button.setX((int) buttonX);
             button.setY((int) buttonY);
             button.setWidth((int) buttonWidth);
             button.setHeight((int) buttonHeight);
-            buttonX += buttonWidth * 1.1f;
+            buttonX += buttonWidth + buttonSpacing;
             button.renderWidget(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
         }
 
@@ -111,6 +119,27 @@ public class ErrorDialog extends AbstractWidget {
     @Override
     protected void updateWidgetNarration(NarrationElementOutput pNarrationElementOutput) {
 
+    }
+
+    NanosuitUpgradeButton getProceedButton() {
+        return this.buttons[PROCEED_BUTTON_INDEX];
+    }
+    NanosuitUpgradeButton getCancelButton() {
+        return this.buttons[CANCEL_BUTTON_INDEX];
+    }
+
+    public boolean checkKeyForResponse(int pKeyCode) {
+        if (this.closing)
+            return true;
+        if (pKeyCode == GLFW.GLFW_KEY_ENTER) {
+            this.getProceedButton().onPress();
+            return true;
+        }
+        if (pKeyCode == GLFW.GLFW_KEY_ESCAPE) {
+            this.getCancelButton().onPress();
+            return true;
+        }
+        return false;
     }
 
     @Override

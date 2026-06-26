@@ -1,6 +1,7 @@
 package com.blaster.crysismod.networking.packet.C2S;
 
-import com.blaster.crysismod.item.custom.NanosuitItem;
+import com.blaster.crysismod.networking.Messages;
+import com.blaster.crysismod.networking.packet.S2C.UpgradeSyncS2CPAcket;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,12 +26,7 @@ public class UpgradeSyncC2SPAcket {
     }
 
     public void toBytes(FriendlyByteBuf buf) {
-        int i = 0;
-        for (; i < EquipmentSlot.values().length; i++) {
-            if (EquipmentSlot.values()[i] == slot)
-                break;
-        }
-        buf.writeInt(i);
+        buf.writeInt(this.slot.ordinal());
         buf.writeByteArray(unlockedUpgradeIndecies);
     }
 
@@ -40,9 +36,12 @@ public class UpgradeSyncC2SPAcket {
             ServerPlayer player = context.getSender();
             if (player == null)
                 return;
+
             ItemStack stack = player.getItemBySlot(slot);
             CompoundTag tag = stack.getOrCreateTag();
             tag.putByteArray("unlockedUpgrades", unlockedUpgradeIndecies);
+
+            Messages.sendToAllNearbyPlayers(new UpgradeSyncS2CPAcket(player, slot, unlockedUpgradeIndecies), player, 64.0d);
         });
         return true;
     }

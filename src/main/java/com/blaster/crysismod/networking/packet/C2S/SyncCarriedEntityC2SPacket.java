@@ -33,10 +33,10 @@ public class SyncCarriedEntityC2SPacket {
             if (player == null)
                 return;
 
-            Optional<UUID> optionalUUID = ICrysisModPlayer.get(player).getCarriedUUID();
+            Optional<UUID> optionalUUID = ICrysisModPlayer.Cast(player).getCarriedUUID();
             if(optionalUUID.isPresent()) {
                 Entity carried = ((ServerLevel) player.level()).getEntity(optionalUUID.get());
-                ICrysisModPlayer.get(player).setCarriedEntity(carried);
+                ICrysisModPlayer.Cast(player).setCarriedEntity(carried);
             }
 
         });

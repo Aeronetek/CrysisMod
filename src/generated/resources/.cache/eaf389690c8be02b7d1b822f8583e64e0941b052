@@ -1,15 +1,4 @@
-// 1.20.1	2025-09-05T20:24:10.5213589	Item Models: crysismod
-d6356f84a30f26522203e22bc48cfaaaec0498fa assets/crysismod/models/item/air_burst_fragment_arrow.json
-9e43a05205455c8046b7a7631ce574f7f7dba93a assets/crysismod/models/item/bullet.json
-e229e6e0673062258a9919c15d2c9aec1c328ae7 assets/crysismod/models/item/carbon_impact_arrow.json
-7973dc0f7d5372ca94b7661621da14ae550765cb assets/crysismod/models/item/depleted_uranium.json
-6a32cba10368e256545e59f72a9c1d9812b1fc6e assets/crysismod/models/item/electro_arrow.json
-3bf14f40b741aefd4463fe3ce76d961f700f0a20 assets/crysismod/models/item/enriched_uranium.json
-902b5b892a82b3b859c68e8f01dc84ce47841516 assets/crysismod/models/item/explosive_barrel.json
-e849b83ebcc9dd843de37f805f3e384604996e89 assets/crysismod/models/item/flashbang.json
-795bec3dc622788f2bbe1daac59b8b60eab91f70 assets/crysismod/models/item/frag_grenade.json
-0b5787fa9ea07ffcc0224b17691d38513963e767 assets/crysismod/models/item/gauss_bullet.json
-1525676a89ff40be0b3f471f1a74705e5ee85bc9 assets/crysismod/models/item/land_mine.json
+// 1.20.1	2026-03-16T11:29:45.5094488	Item Models: crysismod
 1e57ed0d28dc51504802ae31813fb9824dd75747 assets/crysismod/models/item/nanosuit_1_boots.json
 911079974ad84bed7d28729b66696d669b922a75 assets/crysismod/models/item/nanosuit_1_chestplate.json
 2459af701cc44aaebd581e8f9c1f164aec012021 assets/crysismod/models/item/nanosuit_1_helmet.json
@@ -32,13 +21,3 @@ a953f2f701e3d7a26637fd2e089ae5e287d6562b assets/crysismod/models/item/nanosuit_k
 338055e570c80c89fd03a1fff3633eeef3795eb6 assets/crysismod/models/item/nanosuit_remastered_leggings.json
 eb29c975a47343bf7e77df9126feeb99d843fc3f assets/crysismod/models/item/nano_catalyst.json
 4079d49989bd8f20a58a3c3f475607daaf4ce6e9 assets/crysismod/models/item/nano_fibers.json
-63ec6c618a3a23eab4cab9c52d7d3250de9b516e assets/crysismod/models/item/nano_soldier_spawn_egg.json
-c589b5dc2e5fbb6bbca974834865a12abf802822 assets/crysismod/models/item/raw_tin.json
-75c05702579a78b3658b9814199476790a3bc178 assets/crysismod/models/item/raw_uranium.json
-5d348aeb388526d84df0ece6acc59bed48c6861f assets/crysismod/models/item/recon_arrow.json
-2d8e0d33f5b952e064035871d003dcbbbb9806ab assets/crysismod/models/item/smoke_grenade.json
-63ec6c618a3a23eab4cab9c52d7d3250de9b516e assets/crysismod/models/item/soldier_spawn_egg.json
-1a0d38cb7cedd50fee1a0db484cfa74780d9844e assets/crysismod/models/item/super_thermite_arrow.json
-cb597015cfd131ea5528cb753e618e4454f60375 assets/crysismod/models/item/tactical_nuclear_grenade.json
-3a7edb28c5c4f66a3a003fd5213bd4f06a39bd90 assets/crysismod/models/item/tin_ingot.json
-523bcedb1d58b5a0ec910fee79e4b95b3b8d5923 assets/crysismod/models/item/tin_nugget.json

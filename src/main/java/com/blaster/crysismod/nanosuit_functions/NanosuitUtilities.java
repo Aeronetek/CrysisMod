@@ -1,102 +1,154 @@
 package com.blaster.crysismod.nanosuit_functions;
 
-import com.blaster.crysismod.CrysisMod;
-import com.blaster.crysismod.capabilities.crysismod.CrysisModCapabilityProvider;
-import com.blaster.crysismod.capabilities.energy.Energy;
-import com.blaster.crysismod.capabilities.energy.EnergyProvider;
-import com.blaster.crysismod.client.Data.ClientEnergyData;
 import com.blaster.crysismod.item.custom.NanosuitItem;
 import com.blaster.crysismod.mixin_interfaces.ICrysisModPlayer;
-import com.blaster.crysismod.networking.Messages;
-import com.blaster.crysismod.networking.packet.S2C.EnergySyncS2CPacket;
-import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
-import java.util.*;
-import java.util.logging.Logger;
 
 public class NanosuitUtilities {
 
-    private static final HashMap<UUID, Nanosuit> Nanosuits = new HashMap<>();
-
-    public static final float RECHARGE_TIMER_MAX_VALUE = 3.0f;
-
-    public static void useEnergy(Player player, float energyUsed) {
-        gainEnergy(player, -energyUsed);
+    /*
+        sets the Nanosuit of the player
+        - Parameters
+            - player: the player to attach the suit to
+            - nanosuit: the Nanosuit class to attach, (may be null).
+     */
+    public static void SetNanosuit(Player player, @Nullable Nanosuit nanosuit) {
+        ICrysisModPlayer.Cast(player).setNanosuit(nanosuit);
     }
-
-    public static void gainEnergy(Player player, float energyGained) {
-        Level level = player.level();
-		if (!level.isClientSide) player.getCapability(EnergyProvider.ENERGY).ifPresent((energy) -> {
-            energy.addEnergy(energyGained);
-            if (player instanceof ServerPlayer server)
-                Messages.sendToPlayer(new EnergySyncS2CPacket(energy.getEnergy()), server);
-        });
-        else Logger.getLogger("NanosuitUtilities.class").warning("trying to set Server Only energy on client");
+    /*
+        returns the Nanosuit of the player, if he is wearing one
+                null, if he is not wearing one.
+        - Parameter player: the player to retrieve the suit from
+     */
+    public static @Nullable Nanosuit GetNanosuit(Player player) {
+        return ICrysisModPlayer.Cast(player).getNanosuit();
     }
-
-    public static boolean hasANanosuitArmorSet(Player player) {
-        if (player != null) {
-            if (player.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof NanosuitItem headPiece)
-            	if (player.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof NanosuitItem bodyPiece)
-            		if (player.getItemBySlot(EquipmentSlot.LEGS).getItem() instanceof NanosuitItem legPieces)
-            			if (player.getItemBySlot(EquipmentSlot.FEET).getItem() instanceof NanosuitItem footPieces) {
-                            return headPiece.getClass() ==  bodyPiece.getClass() &&
-                                   legPieces.getClass() ==  footPieces.getClass() &&
-                                   bodyPiece.getClass() ==  legPieces.getClass();
-            }
-        }
+    /*
+        returns true if the player has a nanosuit attached
+        - Parameter player: the player to check
+     */
+    public static boolean HasNanosuit(Player player) {
+        return ICrysisModPlayer.Cast(player).hasNanosuit();
+    }
+    /*
+    returns true if each of the player's armor slots contains a NanosuitItem
+    - Parameter player: the player to check the armor slots of
+*/
+    public static boolean HasANanosuitArmorSet(@NotNull Player player) {
+        if (player.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof NanosuitItem headPiece)
+            if (player.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof NanosuitItem bodyPiece)
+                if (player.getItemBySlot(EquipmentSlot.LEGS).getItem() instanceof NanosuitItem legPieces)
+                    if (player.getItemBySlot(EquipmentSlot.FEET).getItem() instanceof NanosuitItem footPieces) {
+                        return headPiece.getClass() ==  bodyPiece.getClass() &&
+                                legPieces.getClass() ==  footPieces.getClass() &&
+                                bodyPiece.getClass() ==  legPieces.getClass();
+                    }
         return false;
     }
-    public static boolean hasANanosuitHelmet(Player player) {
-        if (player != null) {
-            return player.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof NanosuitItem;
-        }
-        return false;
+    /*
+        returns true if the player's helmet is a NanosuitItem
+        - Parameter player: the player to check the chestplate from
+    */
+    public static boolean HasANanosuitHelmet(@NotNull Player pPlayer) {
+        return pPlayer.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof NanosuitItem;
     }
-    public static boolean hasANanosuitChestplate(@NotNull Player player) {
-        return player.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof NanosuitItem;
+    /*
+        returns true if the player's chestpiece is a NanosuitItem
+        - Parameter player: the player to check the chestplate from
+     */
+    public static boolean HasANanosuitChestplate(@NotNull Player pPlayer) {
+        return pPlayer.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof NanosuitItem;
     }
-
-
-    public static void setNanosuit(Player player, @Nullable Nanosuit nanosuit) {
-        ICrysisModPlayer.get(player).setNanosuit(nanosuit);
+    /*
+        returns true if the player's leg piece is a NanosuitItem
+        - Parameter player: the player to check the chestplate from
+     */
+    public static boolean HasANanosuitLeggings(@NotNull Player pPlayer) {
+        return pPlayer.getItemBySlot(EquipmentSlot.LEGS).getItem() instanceof NanosuitItem;
     }
-    public static @Nullable Nanosuit getNanosuit(Player player) {
-        return ICrysisModPlayer.get(player).getNanosuit();
+    /*
+        returns true if the player's leg piece is a NanosuitItem
+        - Parameter player: the player to check the chestplate from
+     */
+    public static boolean HasANanosuitBoots(@NotNull Player pPlayer) {
+        return pPlayer.getItemBySlot(EquipmentSlot.FEET).getItem() instanceof NanosuitItem;
     }
-
-    public static NanosuitItem getNanosuitChestplate(Player player) {
-        if (hasANanosuitArmorSet(player)) return (NanosuitItem) player.getItemBySlot(EquipmentSlot.CHEST).getItem();
+    /*
+        returns the Nanosuit Chestplate item the player is wearing, if he is wearing one.
+                null, he is not wearing one.
+        - Parameter player: the player to retrieve the chestplate from
+     */
+    @Nullable
+    public static NanosuitItem GetNanosuitChestplate(Player player) {
+        if (HasANanosuitChestplate(player)) return (NanosuitItem) player.getItemBySlot(EquipmentSlot.CHEST).getItem();
         else return null;
     }
-    public static ItemStack getNanosuitChestItemStack(Player player) {
-        if (hasANanosuitArmorSet(player)) return player.getItemBySlot(EquipmentSlot.CHEST);
-        else return null;
-    }
-    // Make sure you know the player is wearing one
-    public static NanosuitItem forceGetNanosuitChestplate(Player player) {
+    /*
+        returns the Nanosuit Chestplate item the player is wearing,
+                without checking to see if the player is truly wearing one.
+        - Note: if you do not know if the player is wearing one, try GetNanosuitChestplate(player) instead, which returns null if the player is not wearing one
+        - Note: if you want know if the player is wearing one, try HasNanosuitChestplate(player).
+        - Parameter player: the player to retrieve the chestplate from
+    */
+    public static NanosuitItem ForceGetNanosuitChestplate(Player player) {
         return (NanosuitItem) player.getItemBySlot(EquipmentSlot.CHEST).getItem();
     }
-    // Make sure you know the player is wearing one
-    public static ItemStack forceGetNanosuitChestItemStack(Player player) {
-        return player.getItemBySlot(EquipmentSlot.CHEST);
-    }
-    public static boolean hasNanosuit1(Player player) {
-        return getNanosuit(player) instanceof NanosuitOne;
+    /*
+        returns the ItemStack containing the Nanosuit Chestplate item the player is wearing, if he is wearing one.
+                null, he is not wearing one.
+        - Parameter player: the player to retrieve the chestplate from
+     */
+    public static ItemStack GetNanosuitChestItemStack(Player player) {
+        if (HasANanosuitChestplate(player)) return player.getItemBySlot(EquipmentSlot.CHEST);
+        else return null;
     }
 
+    /*
+        returns the ItemStack containing the Nanosuit Chestplate item the player is wearing,
+                without checking to see if the player is truly wearing one.
+        - Note: if you do not know if the player is wearing one, try GetNanosuitChestplate(player) instead, which returns null if the player is not wearing one
+        - Note: if you want know if the player is wearing one, try HasNanosuitChestplate(player).
+        - Parameter player: the player to retrieve the chestplate from
+     */
+    public static ItemStack ForceGetNanosuitChestItemStack(Player player) {
+        return player.getItemBySlot(EquipmentSlot.CHEST);
+    }
+
+    public static NanosuitItem GetNanosuitHelmet(Player player) {
+        if (HasANanosuitHelmet(player)) return (NanosuitItem) player.getItemBySlot(EquipmentSlot.HEAD).getItem();
+        return null;
+    }
+    public static NanosuitItem ForceGetNanosuitHelmet(Player player) {
+        return (NanosuitItem) player.getItemBySlot(EquipmentSlot.HEAD).getItem();
+    }
+
+    public static ItemStack GetNanosuitHelmetItemStack(Player player) {
+        if (HasANanosuitHelmet(player)) return player.getItemBySlot(EquipmentSlot.HEAD);
+        return null;
+    }
+    public static ItemStack ForceGetNanosuitHelmetItemStack(Player player) {
+        return player.getItemBySlot(EquipmentSlot.HEAD);
+    }
+
+    /*
+        An array of Empty ItemStacks, meant to mitigate heap allocations in calls to GetFullSuit() if the player does not have a suit
+    */
     private static final ItemStack[] EMPTY_NANOSUIT = new ItemStack[] {
             ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY
     };
-
-    public static ItemStack[] getFullSuit(Player player) {
-        if (hasANanosuitArmorSet(player)) {
+    /*
+        returns an ItemStack array containing the Nanosuit Armor items the player is wearing, if he is wearing one.
+                an empty array if he is not wearing one.
+        - Parameter player: the player to retrieve the chestplate from
+     */
+    public static ItemStack[] GetFullSuit(Player player) {
+        if (HasANanosuitArmorSet(player)) {
             ItemStack[] nanosuit = new ItemStack[4];
 
             nanosuit[0] = player.getItemBySlot(EquipmentSlot.HEAD);
@@ -110,7 +162,14 @@ public class NanosuitUtilities {
         }
 
     }
-    public static ItemStack[] forceGetFullSuit(Player player) {
+    /*
+        returns an ItemStack array containing the Nanosuit Armor items the player is wearing,
+                without checking to see if the player is truly wearing one.
+        - Note: if you do not know if the player is wearing one, try GetFullSuit(player) instead, which returns null if the player is not wearing one
+        - Note: if you want know if the player is wearing one, try HasANanosuitArmorSet(player).
+        - Parameter player: the player to retrieve the chestplate from
+    */
+    public static ItemStack[] ForceGetFullSuit(Player player) {
         ItemStack[] nanosuit = new ItemStack[4];
             nanosuit[0] = player.getItemBySlot(EquipmentSlot.HEAD);
             nanosuit[1] = player.getItemBySlot(EquipmentSlot.CHEST);
@@ -119,34 +178,4 @@ public class NanosuitUtilities {
         return nanosuit;
     }
 
-	public static float getEnergy(Player player) {
-        if (player.level().isClientSide && CrysisMod.getProxy().isMainClientPlayer(player))
-            return ClientEnergyData.getEnergy();
-        else
-            return getEnergyServer(player);
-    }
-    public static float getEnergyServer(Player player) {
-		Optional<Energy> capability = player.getCapability(EnergyProvider.ENERGY).resolve();
-        return capability.map(Energy::getEnergy).orElse(0F);
-    }
-
-    public static void setRechargeTimer(Player player) {
-        setRechargeTimer(player, RECHARGE_TIMER_MAX_VALUE);
-    }
-
-    public static void setRechargeTimer(Player player, float amount) {
-        Level level = player.level();
-		if (!level.isClientSide) {
-            player.getCapability(CrysisModCapabilityProvider.VALUES).ifPresent(crysisModCapability -> crysisModCapability.setRechargeTimer(amount));
-        }
-    }
-
-    public static void setFallDistance(Player player, int fallDistance) {
-        Level level = player.level();
-		if (!level.isClientSide) {
-            player.getCapability(CrysisModCapabilityProvider.VALUES).ifPresent(crysisModCapability -> {
-                crysisModCapability.setFallDistance(fallDistance);
-            });
-        }
-    }
 }

@@ -1,8 +1,0 @@
-{
-  "parent": "crysismod:block/templates/door/door_top_left",
-  "render_type": "minecraft:cutout",
-  "textures": {
-    "bottom": "crysismod:block/template_metal_door_bottom",
-    "top": "crysismod:block/template_metal_door_top"
-  }
-}

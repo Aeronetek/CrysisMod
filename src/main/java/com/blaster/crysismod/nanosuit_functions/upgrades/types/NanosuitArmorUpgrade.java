@@ -1,15 +1,14 @@
 package com.blaster.crysismod.nanosuit_functions.upgrades.types;
 
-import com.blaster.crysismod.nanosuit_functions.upgrades.NanoSuitUpgrade;
+import com.blaster.crysismod.nanosuit_functions.upgrades.NanosuitUpgrade;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 
-public class NanosuitArmorUpgrade extends NanoSuitUpgrade {
+public class NanosuitArmorUpgrade extends NanosuitUpgrade {
 
     public final Enchantment upgrade;
 
@@ -72,7 +71,7 @@ public class NanosuitArmorUpgrade extends NanoSuitUpgrade {
         super.onDisable(stack);
     }
 
-    public void unlockUpgrade(Player player, ItemStack stack, EquipmentSlot equipmentSlot, boolean disabled) {
+    public void unlockArmorUpgradeClient(Player player, ItemStack stack, EquipmentSlot equipmentSlot, boolean disabled) {
         if (!disabled) {
             this.onEnable(stack);
         } else {

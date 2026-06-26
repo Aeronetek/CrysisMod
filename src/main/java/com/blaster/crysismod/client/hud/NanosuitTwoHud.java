@@ -1,12 +1,12 @@
 package com.blaster.crysismod.client.hud;
 
 import com.blaster.crysismod.CrysisMod;
-import com.blaster.crysismod.client.Data.ClientEnergyData;
-import com.blaster.crysismod.client.render.screen.OpenGLTexture;
 import com.blaster.crysismod.client.render.screen.Graphics2D;
+import com.blaster.crysismod.client.render.screen.OpenGLTexture;
 import com.blaster.crysismod.client.render.screen.Texture;
 import com.blaster.crysismod.config.CrysisModClientConfigs;
 import com.blaster.crysismod.event.nanosuit.ClientNanoSuitEvents;
+import com.blaster.crysismod.nanosuit_functions.Nanosuit;
 import com.blaster.crysismod.nanosuit_functions.NanosuitHudElement;
 import com.blaster.crysismod.nanosuit_functions.NanosuitUtilities;
 import com.blaster.crysismod.nanosuit_functions.SuitMode;
@@ -17,13 +17,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec2;
 import net.minecraftforge.client.gui.overlay.ForgeGui;
+import org.joml.Vector2f;
 
 import java.awt.*;
-
-import static com.blaster.crysismod.client.Data.PlayerData.getMode;
 
 @SuppressWarnings("unused")
 public class NanosuitTwoHud {
@@ -37,14 +37,49 @@ public class NanosuitTwoHud {
     private static final Texture ARMOR_SIGNAL_TEXTURE = NANOSUIT_2_HUD.createSubImage(0, 107, 128, 16);
     private static final Texture CLOAK_SIGNAL_TEXTURE = NANOSUIT_2_HUD.createSubImage(144, 103, 112, 20);
 
-    private static boolean hasHelmet(Player player) {
-        return NanosuitUtilities.hasANanosuitHelmet(player);
+    private static boolean HasHelmet(Player player) {
+        return NanosuitUtilities.HasANanosuitHelmet(player);
     }
 
     private static class HexagonOverlay {
         private int width = -1, height = -1;
         public TextureTarget target = null;
         private final ResourceLocation location = new ResourceLocation(CrysisMod.MODID, "hexagonoverlay");
+
+        public void drawHexagon(GuiGraphics graphics, float x, float y, float width, float height, Vector2f center, float dontDrawRadius) {
+            float right = x+width;
+            float bottom = y+height;
+
+            Color topLeft =
+                new Color(
+                    1.f, 1.f, 1.f,
+                    Mth.clamp(1.f - (dontDrawRadius * 12) / center.distance(x, y), 0.f, 1.f)
+                );
+            Color topRight =
+                new Color(
+                    1.f, 1.f, 1.f,
+                    Mth.clamp(1.f - (dontDrawRadius * 12) / center.distance(x + width, y), 0.f, 1.f)
+                );
+            Color bottomLeft =
+                new Color(
+                    1.f, 1.f, 1.f,
+                    Mth.clamp(1.f - (dontDrawRadius * 12) / center.distance(x, y + height), 0.f, 1.f)
+                );
+            Color bottomRight =
+                new Color(
+                    1.f, 1.f, 1.f,
+                    Mth.clamp(1.f - (dontDrawRadius * 12) / center.distance(x + width, y + height), 0.f, 1.f)
+                );
+
+            Graphics2D.draw(graphics.pose(),
+                NANOSUIT_2_HUD.createSubImage(0, 240, 16, 16),
+                x, y, width, height,
+                topLeft,
+                topRight,
+                bottomLeft,
+                bottomRight
+            );
+        }
 
         public void drawHexagonOverlay(ForgeGui gui, GuiGraphics graphics, float partialTick, int width, int height, Player player) {
             if (this.width != width || this.height != height) {
@@ -56,83 +91,99 @@ public class NanosuitTwoHud {
 
                 target.bindWrite(true);
 
-                int hexagonSize = (int) (width * CrysisModClientConfigs.NANOSUIT_2_HEXAGON_SIZE.get());
+                int hexagonSize = (int) (width * CrysisModClientConfigs.GetNanosuit2HexagonSizeCache());
                 int screenHexagonsWide = (width / hexagonSize) / 2 + 2;
                 int screenHexagonsHigh = (height / hexagonSize) / 2 + 2;
-                Vec2 center = new Vec2(width / 2f, height / 2f);
-                int dontDrawRadius = (int) (screenHexagonsWide * CrysisModClientConfigs.NANOSUIT_2_HEXAGON_HOLE_SIZE.get());
+                Vector2f center = new Vector2f(width / 2f, height / 2f);
+                int dontDrawRadius = (int) (screenHexagonsWide * CrysisModClientConfigs.GetNanosuit2HexagonHoleSizeCache());
+
+                Color previous = new Color(1.f, 1.f, 1.f, 0.f);
+                Color next = Color.WHITE;
+
+                float halfScreenSize = center.length();
 
                 for (int i = 0; i < screenHexagonsHigh; i++) {
+                    float alpha = 0.f;
+                    float alphaStep = Math.min(1.f / (screenHexagonsWide - dontDrawRadius), 0.1f);
                     for (int j = dontDrawRadius; j < screenHexagonsWide; j++) {
+                        int x = j * hexagonSize;
+                        int y = i * hexagonSize;
+
                         drawFirstSet:
                         {
-                            Graphics2D.draw(graphics.pose(),
-                                    NANOSUIT_2_HUD.createSubImage(0, 240, 16, 16),
-                                    ((int) center.x - (j * hexagonSize)) - hexagonSize / 2,
-                                    ((int) center.y - (i * hexagonSize)) - hexagonSize / 2,
-                                    hexagonSize,
-                                    hexagonSize
+                            this.drawHexagon(graphics,
+                                (center.x - x) - hexagonSize / 2.f,
+                                (center.y - y) - hexagonSize / 2.f,
+                                hexagonSize,
+                                hexagonSize,
+                                center,
+                                dontDrawRadius
                             );
-                            Graphics2D.draw(graphics.pose(),
-                                    NANOSUIT_2_HUD.createSubImage(0, 240, 16, 16),
-                                    ((int) center.x + (j * hexagonSize)) - hexagonSize / 2,
-                                    ((int) center.y + (i * hexagonSize)) - hexagonSize / 2,
-                                    hexagonSize,
-                                    hexagonSize
+                            this.drawHexagon(graphics,
+                                (center.x + x) - hexagonSize / 2.f,
+                                (center.y + y) - hexagonSize / 2.f,
+                                hexagonSize,
+                                hexagonSize,
+                                center,
+                                dontDrawRadius
                             );
-                            Graphics2D.draw(graphics.pose(),
-                                    NANOSUIT_2_HUD.createSubImage(0, 240, 16, 16),
-                                    ((int) center.x + (j * hexagonSize)) - hexagonSize / 2,
-                                    ((int) center.y - (i * hexagonSize)) - hexagonSize / 2,
-                                    hexagonSize,
-                                    hexagonSize
+                            this.drawHexagon(graphics,
+                                (center.x + x) - hexagonSize / 2.f,
+                                (center.y - y) - hexagonSize / 2.f,
+                                hexagonSize,
+                                hexagonSize,
+                                center,
+                                dontDrawRadius
                             );
-                            Graphics2D.draw(graphics.pose(),
-                                    NANOSUIT_2_HUD.createSubImage(0, 240, 16, 16),
-                                    ((int) center.x - (j * hexagonSize)) - hexagonSize / 2,
-                                    ((int) center.y + (i * hexagonSize)) - hexagonSize / 2,
-                                    hexagonSize,
-                                    hexagonSize
+                            this.drawHexagon(graphics,
+                                (center.x - x) - hexagonSize / 2.f,
+                                (center.y + y) - hexagonSize / 2.f,
+                                hexagonSize,
+                                hexagonSize,
+                                center,
+                                dontDrawRadius
                             );
                         }
                         drawSecondSet:
                         {
 
-                            Graphics2D.draw(graphics.pose(),
-                                    NANOSUIT_2_HUD.createSubImage(0, 240, 16, 16),
-                                    ((int) center.x - ((j - 1) * hexagonSize)) - hexagonSize,
-                                    ((int) center.y - ((i) * hexagonSize)) - hexagonSize,
-                                    hexagonSize,
-                                    hexagonSize
+                            this.drawHexagon(graphics,
+                                (center.x - ((j - 1) * hexagonSize)) - hexagonSize,
+                                (center.y - y) - hexagonSize,
+                                hexagonSize,
+                                hexagonSize,
+                                center,
+                                dontDrawRadius
                             );
-                            if (j != screenHexagonsWide) {
-                                Graphics2D.draw(graphics.pose(),
-                                        NANOSUIT_2_HUD.createSubImage(0, 240, 16, 16),
-                                        ((int) center.x + ((j + 1) * hexagonSize)) - hexagonSize,
-                                        ((int) center.y + ((i) * hexagonSize)) - hexagonSize,
-                                        hexagonSize,
-                                        hexagonSize
-                                );
-                            }
-                            Graphics2D.draw(graphics.pose(),
-                                    NANOSUIT_2_HUD.createSubImage(0, 240, 16, 16),
-                                    ((int) center.x + (j * hexagonSize)) - hexagonSize,
-                                    ((int) center.y - (i * hexagonSize)) - hexagonSize,
-                                    hexagonSize,
-                                    hexagonSize
+                            this.drawHexagon(graphics,
+                                (center.x + ((j + 1) * hexagonSize)) - hexagonSize,
+                                (center.y + y) - hexagonSize,
+                                hexagonSize,
+                                hexagonSize,
+                                center,
+                                dontDrawRadius
                             );
-                            Graphics2D.draw(graphics.pose(),
-                                    NANOSUIT_2_HUD.createSubImage(0, 240, 16, 16),
-                                    ((int) center.x - (j * hexagonSize)) - hexagonSize,
-                                    ((int) center.y + (i * hexagonSize)) - hexagonSize,
-                                    hexagonSize,
-                                    hexagonSize
+                            this.drawHexagon(graphics,
+                                (center.x + x) - hexagonSize,
+                                (center.y - y) - hexagonSize,
+                                hexagonSize,
+                                hexagonSize,
+                                center,
+                                dontDrawRadius
+                            );
+                            this.drawHexagon(graphics,
+                                (center.x - x) - hexagonSize,
+                                (center.y + y) - hexagonSize,
+                                hexagonSize,
+                                hexagonSize,
+                                center,
+                                dontDrawRadius
                             );
 
 
                         }
                     }
-                    dontDrawRadius -= ModMath.sin(i * 5) * 7;
+                    dontDrawRadius -= (int) (ModMath.sin(i * 5) * 7);
                     dontDrawRadius = Math.max(dontDrawRadius, 0);
                 }
                 Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
@@ -140,38 +191,66 @@ public class NanosuitTwoHud {
         }
 
         public void draw(ForgeGui gui, GuiGraphics graphics, float partialTick, int width, int height, Player player) {
-            Graphics2D.draw(graphics.pose(), new OpenGLTexture(this.target), 0, 0, width, height);
+            Graphics2D.draw(
+                graphics.pose(), new OpenGLTexture(this.target),
+                -width * 0.5f * NanosuitTwoHud.ArmorAnimation,
+                -height * 0.5f * NanosuitTwoHud.ArmorAnimation,
+                width + width * NanosuitTwoHud.ArmorAnimation,
+                height + height * NanosuitTwoHud.ArmorAnimation
+            );
         }
     }
-    private static final HexagonOverlay overlay = new HexagonOverlay();
+
+    private static final float ARMOR_ANIMATION_END = 2.0f;
+
+    private static float ArmorAnimation = ARMOR_ANIMATION_END;
+
+    private static final HexagonOverlay Overlay = new HexagonOverlay();
+
 
     public static final NanosuitHudElement ARMOR_OVERLAY = ((gui, graphics, partialTick, width, height, player) -> {
-        if (!CrysisModClientConfigs.SHOW_NANOSUIT_2_HEXAGONS.get())
+        if (!CrysisModClientConfigs.IsShowNanosuit2Hexagons())
             return;
         if (player == null)
             return;
-        if (hasHelmet(player) && getMode(player) == SuitMode.MAXIMUM_ARMOR) {
-            overlay.drawHexagonOverlay(gui, graphics, partialTick, width, height, player);
-            overlay.draw(gui, graphics, partialTick, width, height, player);
+        Nanosuit suit = NanosuitUtilities.GetNanosuit(player);
+        if (suit != null && suit.getSuitMode() == SuitMode.MAXIMUM_ARMOR) {
+            if (NanosuitTwoHud.ArmorAnimation > 0) {
+                NanosuitTwoHud.ArmorAnimation -= partialTick * 0.25f;
+                if (NanosuitTwoHud.ArmorAnimation < 0)
+                    NanosuitTwoHud.ArmorAnimation = 0;
+            }
+        } else if (NanosuitTwoHud.ArmorAnimation < ARMOR_ANIMATION_END) {
+            NanosuitTwoHud.ArmorAnimation += partialTick * 0.25f;
+            if (NanosuitTwoHud.ArmorAnimation > ARMOR_ANIMATION_END)
+                NanosuitTwoHud.ArmorAnimation = ARMOR_ANIMATION_END;
+        }
+
+        if (NanosuitTwoHud.ArmorAnimation < ARMOR_ANIMATION_END){
+            Overlay.drawHexagonOverlay(gui, graphics, partialTick, width, height, player);
+            Overlay.draw(gui, graphics, partialTick, width, height, player);
         }
     });
 
     public static final NanosuitHudElement ENERGY_HOLDER = ((gui, graphics, partialTick, width, height, player) -> {
-        if (!hasHelmet(player))
+        if (!HasHelmet(player))
             return;
 
-        int holderX = (int) (width - (width * 0.35));
-        int holderY = (int) (height - (height * 0.25));
-        int holderWidth = (int) (width * 0.30);
-        int holderHeight = height / 6;
+        Nanosuit suit = NanosuitUtilities.GetNanosuit(player);
 
-        EnergyBar: {
-            float percent = ClientEnergyData.getEnergy();
+        int holderWidth = (int) (width * (CrysisModClientConfigs.GetNanosuitEnergyWidthPercentCache()));
+        int holderHeight = (int) (holderWidth / 2.66666666667f);
 
-            float EnergyBarX = (holderX + (holderWidth * (13.0f/256.0f)));
-            float EnergyBarWidth = (holderWidth * (240.0f/256.0f))-(EnergyBarX-holderX);
-            float EnergyBarY = (holderY + holderHeight * (39.0f/96.0f));
-            float EnergyBarHeight = holderHeight / 3.0f;
+        int holderX = (int) (width - holderWidth - (width * CrysisModClientConfigs.GetNanosuitEnergyXPercentCache()));
+        int holderY = (int) (height - holderHeight - (height * CrysisModClientConfigs.GetNanosuitEnergyYPercentCache()));
+
+        EnergyBar: if (suit != null) {
+            float percent = suit.getEnergy();
+
+            float energyBarX = (holderX + (holderWidth * (13.0f/256.0f)));
+            float energyBarWidth = (holderWidth * (240.0f/256.0f))-(energyBarX-holderX);
+            float energyBarY = (holderY + holderHeight * (39.0f/96.0f));
+            float energyBarHeight = holderHeight / 3.0f;
 
             int u = 13;
             int v = 129;
@@ -181,32 +260,31 @@ public class NanosuitTwoHud {
                 v+=32;
 
             if (percent < 100) {
-                Graphics2D.fillRect(graphics, EnergyBarX, EnergyBarY, EnergyBarWidth, EnergyBarHeight, Color.darkGray);
-                percent = ModMath.findClosestNumber((int) percent, 5)/100.0f;
+                Graphics2D.fillRect(graphics, energyBarX, energyBarY, energyBarWidth, energyBarHeight, Color.darkGray);
+                percent = ModMath.findClosestNumber((int) percent, 5) / 100.0f;
 
-                EnergyBarX += EnergyBarWidth - EnergyBarWidth * percent;
-                EnergyBarWidth *= percent;
-                u += uWidth - (uWidth*percent);
-                uWidth*=percent;
+                energyBarX += energyBarWidth - energyBarWidth * percent;
+                energyBarWidth *= percent;
+                u = (int) (u + (uWidth - (uWidth*percent)));
+                uWidth = (int) (uWidth * percent);
             }
 
-            Graphics2D.draw(graphics.pose(), NANOSUIT_2_HUD.createSubImage(u, v, uWidth, 30), EnergyBarX, EnergyBarY, EnergyBarWidth, EnergyBarHeight);
+            Graphics2D.draw(graphics.pose(), NANOSUIT_2_HUD.createSubImage(u, v, uWidth, 30), energyBarX, energyBarY, energyBarWidth, energyBarHeight);
         }
 
         EnergyHolder: {
             Graphics2D.draw(graphics.pose(), ENERGY_HOLDER_TEXTURE, holderX, holderY, holderWidth, holderHeight);
         }
 
-        SuitModeSignal: {
-            if (getMode(player) == SuitMode.MAXIMUM_ARMOR) {
-
+        SuitModeSignal: if (suit != null) {
+            if (suit.getSuitMode() == SuitMode.MAXIMUM_ARMOR) {
                 float signalX = holderX + holderWidth * ( 14.0f / 256.0f);
                 float signalY = holderY + holderHeight * ( 73.0f / 93.0f);
                 float signalWidth = 128.0f / 256.0f * holderWidth;
                 float signalHeight = 16.0f / 93.0f * holderHeight;
 
                 Graphics2D.draw(graphics.pose(), ARMOR_SIGNAL_TEXTURE, (int) signalX, (int) signalY, (int) signalWidth, (int) signalHeight);
-            } else if (getMode(player) == SuitMode.CLOAK_ENGAGED) {
+            } else if (suit.getSuitMode() == SuitMode.CLOAK_ENGAGED) {
                 float signalX = holderX + holderWidth * ( 143.0f / 256.0f);
                 float signalY = holderY + holderHeight * ( 69.0f / 93.0f);
                 float signalWidth = 112.0f / 256.0f * holderWidth;
@@ -219,7 +297,7 @@ public class NanosuitTwoHud {
     });
 
     public static final NanosuitHudElement VISOR_HUD = ((gui, graphics, partialTick, width, height, player) -> {
-        if (ClientNanoSuitEvents.VISOR && hasHelmet(player)) {
+        if (ClientNanoSuitEvents.VISOR && HasHelmet(player)) {
             RenderSystem.setShader(GameRenderer::getPositionTexShader);
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 0.25F);
             Graphics2D.draw(graphics.pose(), VISOR_RESOURCE, 0, 0, width, height);

@@ -10,9 +10,7 @@ public interface ICarriable {
     
     boolean isCarried();
     
-    static ICarriable get(Entity entity) {
+    static ICarriable Cast(Entity entity) {
     	return (ICarriable) entity;
     }
-
-    void carryTick();
 }

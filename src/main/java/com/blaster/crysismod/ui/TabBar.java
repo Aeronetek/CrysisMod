@@ -58,8 +58,8 @@ public class TabBar<T> extends AbstractWidget {
         for (int i = 0; i < tabs.size(); i++) {
             Pair<T, Component> tab = tabs.get(i);
             Graphics2D.drawRect(pGuiGraphics, x, y, width, height, i == selectedIndex ? Color.WHITE : Color.GRAY);
-            Graphics2D.fillRect(pGuiGraphics, x, y, width, height, ModColors.FadedBlack);
-            pGuiGraphics.drawCenteredString(Minecraft.getInstance().font, tab.getB(), x + (int) (width * 0.5f), y + (int) (height * 0.25f), ModColors.MenuText.getRGB());
+            Graphics2D.fillRect(pGuiGraphics, x, y, width, height, ModColors.FADED_BLACK);
+            pGuiGraphics.drawCenteredString(Minecraft.getInstance().font, tab.getB(), x + (int) (width * 0.5f), y + (int) (height * 0.25f), ModColors.MENU_TEXT.getRGB());
             x += width;
         }
     }

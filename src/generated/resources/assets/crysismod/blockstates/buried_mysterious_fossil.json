@@ -1,0 +1,97 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "crysismod:block/mysterious_fossil"
+      },
+      "when": {
+        "facing": "north"
+      }
+    },
+    {
+      "apply": {
+        "model": "crysismod:block/mysterious_fossil",
+        "y": 90
+      },
+      "when": {
+        "facing": "east"
+      }
+    },
+    {
+      "apply": {
+        "model": "crysismod:block/mysterious_fossil",
+        "y": 180
+      },
+      "when": {
+        "facing": "south"
+      }
+    },
+    {
+      "apply": {
+        "model": "crysismod:block/mysterious_fossil",
+        "y": 270
+      },
+      "when": {
+        "facing": "west"
+      }
+    },
+    {
+      "apply": {
+        "model": "crysismod:block/mysterious_fossil",
+        "x": 270
+      },
+      "when": {
+        "facing": "up"
+      }
+    },
+    {
+      "apply": {
+        "model": "crysismod:block/mysterious_fossil",
+        "x": 90
+      },
+      "when": {
+        "facing": "down"
+      }
+    },
+    {
+      "apply": {
+        "model": "crysismod:block/rubble_1"
+      },
+      "when": {
+        "burried": "1"
+      }
+    },
+    {
+      "apply": {
+        "model": "crysismod:block/rubble_2"
+      },
+      "when": {
+        "burried": "2"
+      }
+    },
+    {
+      "apply": {
+        "model": "crysismod:block/rubble_3"
+      },
+      "when": {
+        "burried": "3"
+      }
+    },
+    {
+      "apply": {
+        "model": "crysismod:block/rubble_4"
+      },
+      "when": {
+        "burried": "4"
+      }
+    },
+    {
+      "apply": {
+        "model": "crysismod:block/rubble_5"
+      },
+      "when": {
+        "burried": "5"
+      }
+    }
+  ]
+}

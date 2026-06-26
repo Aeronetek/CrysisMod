@@ -18,7 +18,6 @@ import net.minecraft.network.chat.FormattedText;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Pose;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -42,6 +41,9 @@ public class Graphics2D {
     }
     public static void draw(PoseStack poseStack, OpenGLTexture texture, float x, float y, float width, float height, Color color){
         vanillaBlit(poseStack, texture.getId(), x, x+width, y, y+height, 0, texture.getCutoutWidth(), texture.getCutoutHeight(), texture.getU(), texture.getV(), texture.getWidth(), texture.getHeight(), color);
+    }
+    public static void draw(PoseStack poseStack, Texture texture, float x, float y, float width, float height, Color topLeft, Color topRight, Color bottomLeft, Color bottomRight){
+        vanillaBlit(poseStack, texture.getTextureLocation(), x, x+width, y, y+height, 0, texture.getCutoutWidth(), texture.getCutoutHeight(), texture.getU(), texture.getV(), texture.getWidth(), texture.getHeight(), topLeft, topRight, bottomLeft, bottomRight);
     }
     public static void draw(PoseStack poseStack, Texture texture, Rectangle bounds){
         draw(poseStack, texture, bounds.x, bounds.y, bounds.width, bounds.height);
@@ -69,39 +71,53 @@ public class Graphics2D {
 
     // copied from GuiGraphics to fix a bug
     public static void vanillaBlit(PoseStack poseStack, ResourceLocation location, float left, float right, float top, float bottom, float depth, float uWidth, float vHeight, float u, float v, float fileWidth, float fileHeight, Color color) {
-        vanillaInnerBlit(poseStack, location, left, right, top, bottom, depth, (u) / (float)fileWidth, (u + (float)uWidth) / (float)fileWidth, (v) / (float)fileHeight, (v + (float)vHeight) / (float)fileHeight, color);
+        int argb = color.getRGB();
+        vanillaInnerBlit(poseStack, location, left, right, top, bottom, depth, (u) / fileWidth, (u + uWidth) / fileWidth, (v) / fileHeight, (v + vHeight) / fileHeight, argb, argb, argb, argb);
     }
     // copied from GuiGraphics to fix a bug
     public static void vanillaBlit(PoseStack poseStack, int textureId, float left, float right, float top, float bottom, float depth, float uWidth, float vHeight, float u, float v, float fileWidth, float fileHeight, Color color) {
-        vanillaInnerBlit(poseStack, textureId, left, right, top, bottom, depth, (u) / (float)fileWidth, (u + (float)uWidth) / (float)fileWidth, (v) / (float)fileHeight, (v + (float)vHeight) / (float)fileHeight, color);
+        int argb = color.getRGB();
+        vanillaInnerBlit(poseStack, textureId, left, right, top, bottom, depth, (u) / fileWidth, (u + uWidth) / fileWidth, (v) / fileHeight, (v + vHeight) / fileHeight, argb, argb, argb, argb);
     }
     // copied from GuiGraphics to fix a bug
-    public static void vanillaInnerBlit(PoseStack poseStack, ResourceLocation location, float left, float right, float top, float bottom, float depth, float uLeft, float uRight, float vTop, float vBottom, Color color) {
+    public static void vanillaBlit(PoseStack poseStack, ResourceLocation location, float left, float right, float top, float bottom, float depth, float uWidth, float vHeight, float u, float v, float fileWidth, float fileHeight, Color topLeft, Color topRight, Color bottomLeft, Color bottomRight) {
+        vanillaInnerBlit(poseStack, location, left, right, top, bottom, depth, (u) / fileWidth, (u + uWidth) / fileWidth, (v) / fileHeight, (v + vHeight) / fileHeight, topLeft.getRGB(), topRight.getRGB(), bottomLeft.getRGB(), bottomRight.getRGB());
+    }
+    // copied from GuiGraphics to fix a bug
+    public static void vanillaBlit(PoseStack poseStack, int textureId, float left, float right, float top, float bottom, float depth, float uWidth, float vHeight, float u, float v, float fileWidth, float fileHeight, Color topLeft, Color topRight, Color bottomLeft, Color bottomRight) {
+        vanillaInnerBlit(poseStack, textureId, left, right, top, bottom, depth, (u) / fileWidth, (u + uWidth) / fileWidth, (v) / fileHeight, (v + vHeight) / fileHeight, topLeft.getRGB(), topRight.getRGB(), bottomLeft.getRGB(), bottomRight.getRGB());
+    }
+    // copied from GuiGraphics to fix a bug
+    public static void vanillaInnerBlit(PoseStack poseStack, ResourceLocation location, float left, float right, float top, float bottom, float depth, float uLeft, float uRight, float vTop, float vBottom, int topLeftColor, int topRightColor, int bottomLeftColor, int bottomRightColor) {
         RenderSystem.setShaderTexture(0, location);
         RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
         RenderSystem.enableBlend();
         Matrix4f matrix4f = poseStack.last().pose();
         BufferBuilder bufferbuilder = Tesselator.getInstance().getBuilder();
         bufferbuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX);
-        bufferbuilder.vertex(matrix4f, left, top, depth).color(color.getRed(), color.getGreen(), color.getBlue(), color.getAlpha()).uv(uLeft, vTop).endVertex();
-        bufferbuilder.vertex(matrix4f, left, bottom, depth).color(color.getRed(), color.getGreen(), color.getBlue(), color.getAlpha()).uv(uLeft, vBottom).endVertex();
-        bufferbuilder.vertex(matrix4f, right, bottom, depth).color(color.getRed(), color.getGreen(), color.getBlue(), color.getAlpha()).uv(uRight, vBottom).endVertex();
-        bufferbuilder.vertex(matrix4f, right, top, depth).color(color.getRed(), color.getGreen(), color.getBlue(), color.getAlpha()).uv(uRight, vTop).endVertex();
+        {
+            bufferbuilder.vertex(matrix4f, left, top, depth).color(topLeftColor).uv(uLeft, vTop).endVertex();
+            bufferbuilder.vertex(matrix4f, left, bottom, depth).color(bottomLeftColor).uv(uLeft, vBottom).endVertex();
+            bufferbuilder.vertex(matrix4f, right, bottom, depth).color(bottomRightColor).uv(uRight, vBottom).endVertex();
+            bufferbuilder.vertex(matrix4f, right, top, depth).color(topRightColor).uv(uRight, vTop).endVertex();
+        }
         BufferUploader.drawWithShader(bufferbuilder.end());
         RenderSystem.disableBlend();
     }
     // copied from GuiGraphics to fix a bug
-    public static void vanillaInnerBlit(PoseStack poseStack, int textureId, float left, float right, float top, float bottom, float depth, float uLeft, float uRight, float vTop, float vBottom, Color color) {
+    public static void vanillaInnerBlit(PoseStack poseStack, int textureId, float left, float right, float top, float bottom, float depth, float uLeft, float uRight, float vTop, float vBottom, int topLeftColor, int topRightColor, int bottomLeftColor, int bottomRightColor) {
         RenderSystem.setShaderTexture(0, textureId);
         RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
         RenderSystem.enableBlend();
         Matrix4f matrix4f = poseStack.last().pose();
         BufferBuilder bufferbuilder = Tesselator.getInstance().getBuilder();
         bufferbuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX);
-        bufferbuilder.vertex(matrix4f, left, top, depth).color(color.getRed(), color.getGreen(), color.getBlue(), color.getAlpha()).uv(uLeft, vTop).endVertex();
-        bufferbuilder.vertex(matrix4f, left, bottom, depth).color(color.getRed(), color.getGreen(), color.getBlue(), color.getAlpha()).uv(uLeft, vBottom).endVertex();
-        bufferbuilder.vertex(matrix4f, right, bottom, depth).color(color.getRed(), color.getGreen(), color.getBlue(), color.getAlpha()).uv(uRight, vBottom).endVertex();
-        bufferbuilder.vertex(matrix4f, right, top, depth).color(color.getRed(), color.getGreen(), color.getBlue(), color.getAlpha()).uv(uRight, vTop).endVertex();
+        {
+            bufferbuilder.vertex(matrix4f, left, top, depth).color(topLeftColor).uv(uLeft, vTop).endVertex();
+            bufferbuilder.vertex(matrix4f, left, bottom, depth).color(bottomLeftColor).uv(uLeft, vBottom).endVertex();
+            bufferbuilder.vertex(matrix4f, right, bottom, depth).color(bottomRightColor).uv(uRight, vBottom).endVertex();
+            bufferbuilder.vertex(matrix4f, right, top, depth).color(topRightColor).uv(uRight, vTop).endVertex();
+        }
         BufferUploader.drawWithShader(bufferbuilder.end());
         RenderSystem.disableBlend();
     }

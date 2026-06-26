@@ -52,7 +52,7 @@ public class AirStompEntity extends Entity {
         setSize(getSize()+2.0f);
 
         List<Entity> list = level().getEntities(this, this.getBoundingBox().inflate(getSize(), 2, getSize()));
-        Nanosuit suit = NanosuitUtilities.getNanosuit(owner);
+        Nanosuit suit = NanosuitUtilities.GetNanosuit(owner);
         if (suit != null) {
             for (Entity entity : list) {
                 if (canHurtEntity(entity)) {

@@ -1,22 +1,17 @@
 package com.blaster.crysismod.nanosuit_functions.upgrades.types;
 
-import com.blaster.crysismod.CrysisMod;
-import com.blaster.crysismod.client.render.screen.Texture;
-import com.blaster.crysismod.nanosuit_functions.upgrades.NanoSuitUpgrade;
+import com.blaster.crysismod.nanosuit_functions.upgrades.NanosuitUpgrade;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
 
-public class ArmorUpgrade extends NanoSuitUpgrade {
+public class ArmorUpgrade extends NanosuitUpgrade {
 
     private final float speedMultiplier;
     private final float armorTickEnergyDrainMultiplier;
     private final float armorHurtEnergyDrainMultiplier;
 
     public ArmorUpgrade(Component name, float armorTickEnergyDrainMultiplier, float armorHurtEnergyDrainMultiplier, float speedMultiplier, int price) {
-        super(name, price);
-        this.texture = new Texture(new ResourceLocation(CrysisMod.MODID, "textures/gui/upgrade_menu/upgrade_icons.png"), 256, 256, 192, 0, 64, 64);
-
+        super(name, price, ICON_SPRITES.createSubImage(192, 0, 64, 64));
         this.speedMultiplier = speedMultiplier;
         this.armorTickEnergyDrainMultiplier = armorTickEnergyDrainMultiplier;
         this.armorHurtEnergyDrainMultiplier = armorHurtEnergyDrainMultiplier;
@@ -33,7 +28,7 @@ public class ArmorUpgrade extends NanoSuitUpgrade {
     }
 
     @Override
-    public float getSpeed() {
+    public float getMovementSpeed() {
         return speedMultiplier;
     }
 

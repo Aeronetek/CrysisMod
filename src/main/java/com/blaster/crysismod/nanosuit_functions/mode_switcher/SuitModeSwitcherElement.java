@@ -1,7 +1,5 @@
 package com.blaster.crysismod.nanosuit_functions.mode_switcher;
 
-import java.awt.Color;
-
 import com.blaster.crysismod.CrysisMod;
 import com.blaster.crysismod.client.render.screen.Graphics2D;
 import com.blaster.crysismod.client.render.screen.Texture;
@@ -18,6 +16,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec2;
 import net.minecraftforge.client.gui.overlay.ForgeGui;
+
+import java.awt.*;
 
 public class SuitModeSwitcherElement {
 
@@ -43,12 +43,12 @@ public class SuitModeSwitcherElement {
 		Player player = instance.player;
         if (player == null)
             return;
-        ItemStack stack = NanosuitUtilities.getNanosuitChestItemStack(player);
+        ItemStack stack = NanosuitUtilities.GetNanosuitChestItemStack(player);
         if (stack == null)
             return;
         NanosuitItem item = (NanosuitItem) stack.getItem();
 
-        Nanosuit nanosuit = NanosuitUtilities.getNanosuit(player);
+        Nanosuit nanosuit = NanosuitUtilities.GetNanosuit(player);
         if (nanosuit == null)
             return;
 

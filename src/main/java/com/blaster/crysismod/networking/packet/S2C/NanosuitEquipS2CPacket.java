@@ -2,8 +2,9 @@ package com.blaster.crysismod.networking.packet.S2C;
 
 import com.blaster.crysismod.CrysisMod;
 import com.blaster.crysismod.item.custom.NanosuitItem;
+import com.blaster.crysismod.nanosuit_functions.Nanosuit;
+import com.blaster.crysismod.nanosuit_functions.NanosuitUtilities;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -19,38 +20,31 @@ public class NanosuitEquipS2CPacket {
     }
 
     private final UUID player;
-    private final ItemStack from, to;
-    private final EquipmentSlot slot;
+    private final ItemStack item;
     private final Action action;
 
-    public NanosuitEquipS2CPacket(@NotNull Player player, @NotNull ItemStack from, @NotNull ItemStack to, EquipmentSlot slot, Action action) {
+    public NanosuitEquipS2CPacket(@NotNull Player player, @NotNull ItemStack item, Action action) {
         this.player = player.getUUID();
-        this.from = from;
-        this.to = to;
-        this.slot = slot;
+        this.item = item;
         this.action = action;
     }
 
     public NanosuitEquipS2CPacket(FriendlyByteBuf buf) {
         this.player = buf.readUUID();
-        this.from = buf.readItem();
-        this.to = buf.readItem();
-        this.slot = EquipmentSlot.values()[buf.readInt()];
+        this.item = buf.readItem();
         this.action = Action.values()[buf.readInt()];
     }
 
     public void toBytes(FriendlyByteBuf buf) {
         buf.writeUUID(this.player);
-        buf.writeItem(this.from);
-        buf.writeItem(this.to);
-        buf.writeInt(this.slot.ordinal());
+        buf.writeItem(this.item);
         buf.writeInt(this.action.ordinal());
     }
 
     public boolean handle(Supplier<NetworkEvent.Context> supplier) {
         NetworkEvent.Context context = supplier.get();
         context.enqueueWork(() -> {
-            Level level = CrysisMod.getProxy().getLevel();
+            Level level = CrysisMod.GetProxy().getLevelOverworld();
 
             if (level == null)
                 return;
@@ -61,11 +55,18 @@ public class NanosuitEquipS2CPacket {
                 return;
 
             if (action == Action.Equip) {
-                NanosuitItem item = (NanosuitItem) to.getItem();
-                item.onEquipClient(player, from, to, slot);
+                if (!NanosuitUtilities.HasNanosuit(player)) {
+                    Nanosuit nanosuit = ((NanosuitItem) this.item.getItem()).createNanosuit(player);
+                    {
+                        NanosuitUtilities.SetNanosuit(player, nanosuit);
+                        nanosuit.onEquipClient();
+                    }
+                }
             } else {
-                NanosuitItem item = (NanosuitItem) from.getItem();
-                item.onUnEquipClient(player, from, to, slot);
+                Nanosuit nanosuit = NanosuitUtilities.GetNanosuit(player);
+                if (nanosuit != null)
+                    nanosuit.onUnEquipClient();
+                NanosuitUtilities.SetNanosuit(player, null);
             }
         });
         return true;

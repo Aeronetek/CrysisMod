@@ -1,5 +1,6 @@
 package com.blaster.crysismod.networking.packet.S2C;
 
+import com.blaster.crysismod.CrysisMod;
 import com.blaster.crysismod.mixin_interfaces.ICrysisModPlayer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
@@ -37,14 +38,7 @@ public class CarriedSyncS2CPacket {
     public boolean handle(Supplier<NetworkEvent.Context> supplier) {
         NetworkEvent.Context context = supplier.get();
         context.enqueueWork(() -> {
-            Level level = null;
-            // 'Minecraft.getInstance().level' will trigger a class load since it is of type 'ClientLevel'
-            // 'Minecraft.getInstance().cameraEntity' will not trigger a class load since it is of type 'Entity'
-            // 'Minecraft.getInstance().cameraEntity.level()' will not trigger a class load since it is of type 'Level'
-            // I don't know how the 'Minecraft.getInstance()' part doesn't trigger a 'Minecraft' class load but it doesn't
-            Minecraft instance = Minecraft.getInstance();
-            if (instance.cameraEntity != null)
-                level = instance.cameraEntity.level();
+            Level level = CrysisMod.GetProxy().getLevelOverworld();
 
             if (level == null)
                 return;
@@ -56,7 +50,7 @@ public class CarriedSyncS2CPacket {
                 return;
 
             if (carrier instanceof Player player)
-                ICrysisModPlayer.get(player).setCarriedEntity(target);
+                ICrysisModPlayer.Cast(player).setCarriedEntity(target);
         });
         return true;
     }

@@ -1,27 +1,17 @@
 package com.blaster.crysismod;
 
 import com.blaster.crysismod.block.ModBlocks;
-import com.blaster.crysismod.block.entity.ModBlockEntities;
 import com.blaster.crysismod.config.CrysisModClientConfigs;
 import com.blaster.crysismod.config.CrysisModServerConfigs;
-import com.blaster.crysismod.effect.ModEffects;
 import com.blaster.crysismod.entity.ModEntityTypes;
 import com.blaster.crysismod.inventory.ModMenuTypes;
-import com.blaster.crysismod.inventory.arsenal.ArsenalScreen;
-import com.blaster.crysismod.inventory.centrifuge.CentrifugeScreen;
-import com.blaster.crysismod.inventory.intel_computer.IntelComputerScreen;
 import com.blaster.crysismod.inventory.upgrade_menu.NanosuitUpgradeScreen;
 import com.blaster.crysismod.item.ModCreativeModeTabs;
-import com.blaster.crysismod.item.ModItemProperties;
 import com.blaster.crysismod.item.ModItems;
 import com.blaster.crysismod.networking.Messages;
-import com.blaster.crysismod.particle.ModParticles;
 import com.blaster.crysismod.sound.ModSounds;
-import com.blaster.crysismod.world.feature.ModFeatures;
 import com.mojang.logging.LogUtils;
-
 import net.minecraft.client.gui.screens.MenuScreens;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.TickEvent.Phase;
@@ -33,7 +23,6 @@ import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLDedicatedServerSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-
 import org.slf4j.Logger;
 
 // The value here should match an entry in the META-INF/mods.toml file
@@ -47,7 +36,7 @@ public class CrysisMod {
     private static long lastTime = 0;
     private static double delta = 0;
 
-    private static IProxy proxy;
+    private static IProxy Proxy;
 
     public CrysisMod() {
 
@@ -63,17 +52,9 @@ public class CrysisMod {
 
         ModSounds.register(eventBus);
 
-        ModBlockEntities.register(eventBus);
-
         ModMenuTypes.register(eventBus);
 
         ModEntityTypes.register(eventBus);
-
-        ModParticles.register(eventBus);
-
-        ModEffects.register(eventBus);
-
-        ModFeatures.register(eventBus);
 
         eventBus.addListener(this::serverSetup);
         eventBus.addListener(this::commonSetup);
@@ -85,13 +66,13 @@ public class CrysisMod {
         LOGGER.info("Crysis Mod has been Constructed!");
     }
 
-    public static IProxy getProxy() {
-        return proxy;
+    public static IProxy GetProxy() {
+        return Proxy;
     }
 
     private void serverSetup(final FMLDedicatedServerSetupEvent event) {
 
-        proxy = new ServerProxy();
+        CrysisMod.Proxy = new ServerProxy();
 
     }
 
@@ -103,18 +84,15 @@ public class CrysisMod {
 
     private void clientSetup(final FMLClientSetupEvent event) {
 
-        proxy = new ClientProxy();
+        CrysisMod.Proxy = new ClientProxy();
 
-        ModItemProperties.addCustomItemProperties();
+        CrysisModClientConfigs.InitializeCache();
 
-        MenuScreens.register(ModMenuTypes.INTEL_COMPUTER_MENU.get(), IntelComputerScreen::new);
-        MenuScreens.register(ModMenuTypes.CENTRIFUGE.get(), CentrifugeScreen::new);
-        MenuScreens.register(ModMenuTypes.ARSENAL.get(), ArsenalScreen::new);
         MenuScreens.register(ModMenuTypes.NANOSUIT_UPGRADE_MENU.get(), NanosuitUpgradeScreen::new);
     }
 
     // called from ModEvents onClientTick and onServerTick, this is not a registered forge event
-    public static void onGameTick(final TickEvent event) {
+    public static void OnGameTick(final TickEvent event) {
     	if (event.phase == Phase.START) {
         	long now = System.nanoTime();
         	
@@ -125,12 +103,8 @@ public class CrysisMod {
         }
     }
     
-    public static double getDelta() {
+    public static double GetDelta() {
     	return delta;
-    }
-
-    public static ResourceLocation location(String name) {
-        return new ResourceLocation(CrysisMod.MODID, name);
     }
 
 }

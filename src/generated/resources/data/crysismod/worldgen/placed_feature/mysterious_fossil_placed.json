@@ -3,7 +3,7 @@
   "placement": [
     {
       "type": "minecraft:count",
-      "count": 6
+      "count": 15
     },
     {
       "type": "minecraft:in_square"
@@ -21,24 +21,43 @@
       }
     },
     {
-      "type": "minecraft:biome"
-    },
-    {
       "type": "minecraft:environment_scan",
-      "allowed_search_condition": {
-        "type": "minecraft:matching_blocks",
-        "blocks": "minecraft:stone"
-      },
       "direction_of_search": "down",
-      "max_steps": 12,
+      "max_steps": 8,
       "target_condition": {
-        "type": "minecraft:solid"
+        "type": "minecraft:all_of",
+        "predicates": [
+          {
+            "type": "minecraft:any_of",
+            "predicates": [
+              {
+                "type": "minecraft:matching_block_tag",
+                "tag": "minecraft:stone_ore_replaceables"
+              },
+              {
+                "type": "minecraft:matching_block_tag",
+                "tag": "minecraft:deepslate_ore_replaceables"
+              }
+            ]
+          },
+          {
+            "type": "minecraft:not",
+            "predicate": {
+              "type": "minecraft:solid",
+              "offset": [
+                0,
+                1,
+                0
+              ]
+            }
+          }
+        ]
       }
     },
     {
       "type": "minecraft:random_offset",
       "xz_spread": 0,
-      "y_spread": 1
+      "y_spread": 0
     },
     {
       "type": "minecraft:biome"

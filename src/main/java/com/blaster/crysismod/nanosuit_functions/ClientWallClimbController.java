@@ -8,32 +8,26 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
-import java.util.function.Consumer;
-
 public class ClientWallClimbController {
 	
-    private static final int maxClimbCoolDown = 15;
+    private static final int MAX_CLIMB_COOL_DOWN = 10;
 
     public static Vec3 climbToLocation = null;
     public static int climbCoolDown = 0;
 
     public static void tick(Player player) {
-        if (climbCoolDown > 0) {
-            climbCoolDown--;
-        } else if (climbToLocation != null) {
+        if (climbToLocation != null) {
             Vec3 pos = player.getPosition(1.0f);
 
             if ( Math.abs(player.getDeltaMovement().lengthSqr()) < 0.01
-                 || ((int) pos.x == (int) climbToLocation.x
-                 &&  (int) pos.y == (int) climbToLocation.y
-                 &&  (int) pos.z == (int) climbToLocation.z)) {
+                    || ((int) pos.x == (int) climbToLocation.x
+                    &&  (int) pos.y == (int) climbToLocation.y
+                    &&  (int) pos.z == (int) climbToLocation.z)) {
                 climbToLocation = null;
                 player.setDeltaMovement(player.getDeltaMovement().scale(0.25));
-                climbCoolDown = maxClimbCoolDown;
             }
             if (climbToLocation != null) {
                 player.setDeltaMovement(
@@ -44,6 +38,8 @@ public class ClientWallClimbController {
                         ).normalize().scale(0.5f)
                 );
             }
+        } else if (climbCoolDown > 0) {
+            climbCoolDown--;
         }
     }
 
@@ -55,7 +51,7 @@ public class ClientWallClimbController {
         Minecraft instance = Minecraft.getInstance();
         Player player = instance.player;
         if (ClientWallClimbController.climbCoolDown == 0)
-            if (NanosuitUtilities.hasANanosuitArmorSet(player)) {
+            if (NanosuitUtilities.HasANanosuitArmorSet(player)) {
                 Level level = player.level();
 
                 Vector3f playerHeadPos = new Vector3f((float) player.getX(), (float) player.getY() + 1, (float) player.getZ());
@@ -83,6 +79,7 @@ public class ClientWallClimbController {
                     if (!level.getBlockState(above).isSolid() && !level.getBlockState(aboveAbove).isSolid()) {
                         Vec3 climbToLocation = new Vec3(above.getX() + 0.5, above.getY() + 0.5, above.getZ() + 0.5);
                         ClientWallClimbController.climbToLocation = climbToLocation;
+                        climbCoolDown = MAX_CLIMB_COOL_DOWN;
                         player.setDeltaMovement(
                                 new Vec3(
                                         (float) -(player.getX() - climbToLocation.x),

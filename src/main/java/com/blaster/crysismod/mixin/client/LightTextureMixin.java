@@ -1,6 +1,5 @@
 package com.blaster.crysismod.mixin.client;
 
-import com.blaster.crysismod.event.ClientEvents;
 import com.blaster.crysismod.event.nanosuit.ClientNanoSuitEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
@@ -9,7 +8,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
-import static com.blaster.crysismod.nanosuit_functions.NanosuitUtilities.hasANanosuitHelmet;
+import static com.blaster.crysismod.nanosuit_functions.NanosuitUtilities.HasANanosuitHelmet;
 
 @Mixin(LightTexture.class)
 public class LightTextureMixin {
@@ -17,7 +16,7 @@ public class LightTextureMixin {
     public float updateLightTexture(float f5) {
         Player player = Minecraft.getInstance().player;
         if (player != null)
-            if (ClientNanoSuitEvents.NIGHT_VISION && hasANanosuitHelmet(player))
+            if (ClientNanoSuitEvents.NIGHT_VISION && HasANanosuitHelmet(player))
                 return 1.0f;
         return f5;
     }

@@ -2,21 +2,20 @@ package com.blaster.crysismod.client.hud;
 
 import com.blaster.crysismod.CrysisMod;
 import com.blaster.crysismod.ModColors;
-import com.blaster.crysismod.client.Data.ClientEnergyData;
 import com.blaster.crysismod.client.render.screen.Graphics2D;
 import com.blaster.crysismod.client.render.screen.Texture;
-import com.blaster.crysismod.event.GunEvents;
+import com.blaster.crysismod.config.CrysisModClientConfigs;
 import com.blaster.crysismod.event.nanosuit.ClientNanoSuitEvents;
+import com.blaster.crysismod.item.custom.NanosuitItem;
+import com.blaster.crysismod.mixin_interfaces.ICrysisModPlayer;
 import com.blaster.crysismod.nanosuit_functions.Nanosuit;
 import com.blaster.crysismod.nanosuit_functions.NanosuitHudElement;
 import com.blaster.crysismod.nanosuit_functions.NanosuitUtilities;
+import com.blaster.crysismod.nanosuit_functions.SuitMode;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
-
-import static com.blaster.crysismod.client.Data.PlayerData.getMode;
-
 
 public class NanosuitOneHud {
 
@@ -29,12 +28,12 @@ public class NanosuitOneHud {
     private static final Texture ENERGY_ICON = NANOSUIT_ONE_HUD_TEXTURE.createSubImage(48, 224, 16, 16);
 
     private static boolean HasHelmet(Player player) {
-        return NanosuitUtilities.hasANanosuitHelmet(player);
+        return NanosuitUtilities.HasANanosuitHelmet(player);
     }
 
     public static final NanosuitHudElement NIGHT_VISION_HUD = ((gui, graphics, partialTick, width, height, player) -> {
         if (ClientNanoSuitEvents.NIGHT_VISION && HasHelmet(player) && Minecraft.getInstance().options.getCameraType() == CameraType.FIRST_PERSON) {
-            Graphics2D.fillRect(graphics, 0, 0, width, height, ModColors.NightVision);
+            Graphics2D.fillRect(graphics, 0, 0, width, height, ModColors.NIGHT_VISION);
         }
     });
 
@@ -45,22 +44,31 @@ public class NanosuitOneHud {
     });
     public static final NanosuitHudElement ENERGY_HOLDER = ((gui, graphics, partialTick, width, height, player) -> {
         if (HasHelmet(player)) {
-            int holderX = (int) (width - (width * 0.3));
-            int holderY = (int) (height - (height * 0.2));
-            int holderWidth = width / 5;
-            int holderHeight = height / 6;
+            int holderWidth = (int) (width * (CrysisModClientConfigs.GetNanosuitEnergyWidthPercentCache()));
+            int holderHeight = holderWidth / 2;
+
+            int holderX = (int) (width - holderWidth - (width * CrysisModClientConfigs.GetNanosuitEnergyXPercentCache()));
+            int holderY = (int) (height - holderHeight - (height * CrysisModClientConfigs.GetNanosuitEnergyYPercentCache()));
 
             int barX = (int) (holderX + holderWidth * (8.0f / 256.0f));
 
-            EnergyBar: {
+            if (!NanosuitUtilities.HasANanosuitHelmet(player))
+                return;
+
+            NanosuitItem item = NanosuitUtilities.ForceGetNanosuitHelmet(player);
+
+            ICrysisModPlayer modPlayer = ICrysisModPlayer.Cast(player);
+
+            EnergyBar: if (modPlayer.hasNanosuit()) {
+                Nanosuit nanosuit = modPlayer.getNanosuit();
                 int x = barX;
                 int y = (int) (holderY + holderHeight * (42.0f / 128.0f));
-                float energyPercent = ClientEnergyData.getEnergy() / 100;
+                float energyPercent = nanosuit.getEnergy() / 100;
                 int textureWidth = (int) (123 * energyPercent);
                 int textureHeight = 17;
                 int u = 123 - textureWidth;
                 int v = 128;
-                int barWidth = (int) ((holderWidth / 2) * energyPercent);
+                int barWidth = (int) ((holderWidth / 2.f) * energyPercent);
                 int barHeight = holderHeight / 8;
                 x += (holderWidth / 2) - barWidth;
 
@@ -82,18 +90,14 @@ public class NanosuitOneHud {
                 int textureHeight = 17;
                 int u = 255 - textureWidth;
                 int v = healthPercent < 0.2f ? 256 : 224;
-                int barWidth = (int) ((holderWidth / 2) * healthPercent);
+                int barWidth = (int) ((holderWidth / 2.f) * healthPercent);
                 int barHeight = holderHeight / 8;
                 x += (holderWidth / 2) - barWidth;
 
                 Graphics2D.draw(graphics.pose(), NANOSUIT_ONE_HUD_TEXTURE.createSubImage(u, v, textureWidth, textureHeight), x, y, barWidth, barHeight);
             }
             Holder: {
-                Nanosuit nanosuit = NanosuitUtilities.getNanosuit(player);
-                if (nanosuit == null)
-                    return;
-
-                Graphics2D.draw(graphics.pose(), ENERGY_HOLDER_TEXTURE, holderX, holderY, holderWidth, holderHeight, nanosuit.getThemeColor());
+                Graphics2D.draw(graphics.pose(), ENERGY_HOLDER_TEXTURE, holderX, holderY, holderWidth, holderHeight, item.getProperties().getThemeColor());
                 Icon: {
                     int energyIconX = (int) (holderX + holderWidth * (0.4375f));
                     int energyIconY = (int) (holderY + holderHeight * (0.3359375f));
@@ -103,9 +107,6 @@ public class NanosuitOneHud {
                     Graphics2D.draw(graphics.pose(), ENERGY_ICON, energyIconX, energyIconY, energyIconWidth, energyIconHeight);
                 }
             }
-            Nanosuit nanosuit = NanosuitUtilities.getNanosuit(player);
-            if (nanosuit == null)
-                return;
 
             SuitModeIcon: {
                 int x = (int) (holderX + holderWidth * (207.0f/256.0f));
@@ -113,30 +114,11 @@ public class NanosuitOneHud {
                 int iconWidth = holderWidth/8;
                 int iconHeight = holderHeight/4;
 
-                Graphics2D.draw(graphics.pose(), getMode(player).getTexture(), x, y, iconWidth, iconHeight, nanosuit.getThemeColor());
-            }
+                Nanosuit nanosuit = NanosuitUtilities.GetNanosuit(player);
 
-            GunSymbols: {
-                int x = (int) (holderX + holderWidth * (176.0f/256.0f));
-                int y = (int) (holderY + holderHeight * (2.0f/128.0f));
-                int textureWidth = 32;
-                int textureHeight = 16;
-                int u = 192;
-                int v = 128;
-                int iconWidth = holderWidth/8;
-                int iconHeight = holderHeight/8;
+                Texture icon = nanosuit == null ? SuitMode.MAXIMUM_ARMOR.getTexture() : nanosuit.getSuitMode().getTexture();
 
-
-                if (GunEvents.HasRapidFireItem(player))
-                    v+=textureHeight*2;
-                else if (GunEvents.HasBurstFireItem(player))
-                    v+=textureHeight;
-                else if (GunEvents.HasLowSpreadShotgunItem(player))
-                    v+=textureHeight*4;
-                else if (GunEvents.HasHighSpreadShotgunItem(player))
-                    v+=textureHeight*3;
-
-                Graphics2D.draw(graphics.pose(), NANOSUIT_ONE_HUD_TEXTURE.createSubImage( u, v, textureWidth, textureHeight), x, y, iconWidth, iconHeight, nanosuit.getThemeColor());
+                Graphics2D.draw(graphics.pose(), icon, x, y, iconWidth, iconHeight, item.getProperties().getThemeColor());
             }
         }
     });

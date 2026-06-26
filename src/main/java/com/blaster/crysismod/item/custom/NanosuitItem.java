@@ -2,24 +2,24 @@ package com.blaster.crysismod.item.custom;
 
 import com.blaster.crysismod.ClientProxy;
 import com.blaster.crysismod.CrysisMod;
-import com.blaster.crysismod.client.Data.PlayerData;
 import com.blaster.crysismod.client.model.NanosuitModel;
-import com.blaster.crysismod.item.interfaces.ItemModelHiddenFromServer;
 import com.blaster.crysismod.item.ModArmorMaterials;
 import com.blaster.crysismod.item.NanosuitProperties;
+import com.blaster.crysismod.item.interfaces.ItemModelHiddenFromServer;
 import com.blaster.crysismod.item.interfaces.OptifineRenderableArmorPiece;
+import com.blaster.crysismod.mixin_interfaces.ICrysisModPlayer;
 import com.blaster.crysismod.nanosuit_functions.Nanosuit;
 import com.blaster.crysismod.nanosuit_functions.NanosuitHudElement;
 import com.blaster.crysismod.nanosuit_functions.NanosuitUtilities;
 import com.blaster.crysismod.nanosuit_functions.SuitMode;
-import com.blaster.crysismod.nanosuit_functions.upgrades.NanoSuitUpgrade;
+import com.blaster.crysismod.nanosuit_functions.upgrades.NanosuitUpgrade;
 import com.blaster.crysismod.networking.Messages;
 import com.blaster.crysismod.networking.packet.S2C.NanosuitEquipS2CPacket;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -28,6 +28,7 @@ import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -36,35 +37,31 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
-public class NanosuitItem extends ArmorItem implements OptifineRenderableArmorPiece {
+public class NanosuitItem extends ArmorItem {
 
-    public final NanoSuitUpgrade[] upgrades;
+    public final NanosuitUpgrade[] upgrades;
 
     protected final NanosuitProperties properties;
     protected final String suitName;
 
-    public NanosuitItem(ModArmorMaterials material, Type type, String suitName, NanosuitProperties properties, NanoSuitUpgrade... upgrades) {
+    public NanosuitItem(ModArmorMaterials material, Type type, String suitName, NanosuitProperties properties, NanosuitUpgrade... upgrades) {
         super(material, type, properties);
         this.upgrades = upgrades;
         this.properties = new NanosuitProperties(properties);
         this.suitName = suitName;
     }
 
-    public void tickArmor(ItemStack stack, Level level, LivingEntity entity) {
-
-    }
-
-    public void unlockSuitUpgrade(Player player, ItemStack stack, EquipmentSlot slot, int index) {
-        Nanosuit nanosuit = NanosuitUtilities.getNanosuit(player);
+    public void unlockSuitUpgradeBothSides(Player player, ItemStack stack, EquipmentSlot slot, int index) {
+        Nanosuit nanosuit = NanosuitUtilities.GetNanosuit(player);
         if (nanosuit != null) {
-            nanosuit.unlockSuitUpgrade(stack, slot, index);
+            nanosuit.unlockSuitUpgradeBothSides(stack, slot, index);
             this.upgrades[index].onEnable(stack);
         }
     }
-    public void setUpgradeEnabled(Player player, ItemStack stack, EquipmentSlot slot, int index, boolean enabled) {
-        Nanosuit nanosuit = NanosuitUtilities.getNanosuit(player);
+    public void setUpgradeEnabledBothSides(Player player, ItemStack stack, EquipmentSlot slot, int index, boolean enabled) {
+        Nanosuit nanosuit = NanosuitUtilities.GetNanosuit(player);
         if (nanosuit != null)
-            nanosuit.setSuitUpgradeEnabled(stack, slot, index, enabled);
+            nanosuit.setSuitUpgradeEnabledBothSides(stack, slot, index, enabled);
     }
 
     public boolean isUpgradeEnabled(ItemStack stack, int index) {
@@ -111,12 +108,20 @@ public class NanosuitItem extends ArmorItem implements OptifineRenderableArmorPi
      *   **/
     public void onEquipServer(LivingEntity entity, ItemStack from, ItemStack to, EquipmentSlot slot) {
         if (entity instanceof Player player) {
-            if (NanosuitUtilities.getNanosuit(player) == null && NanosuitUtilities.hasANanosuitArmorSet(player)) {
-                Nanosuit nanosuit = this.createNanosuit(player);
-                nanosuit.onEquipServer(from, to);
-                NanosuitUtilities.setNanosuit(player, nanosuit);
+            Nanosuit nanosuit = NanosuitUtilities.GetNanosuit(player);
+            if (nanosuit == null) {
+                if (NanosuitUtilities.HasANanosuitArmorSet(player)) {
+                    nanosuit = this.createNanosuit(player);
+                    {
+                        Messages.sendToClients(new NanosuitEquipS2CPacket(player, to, NanosuitEquipS2CPacket.Action.Equip));
+                        nanosuit.onEquipServer();
+                        NanosuitUtilities.SetNanosuit(player, nanosuit);
+                    }
+                }
+            } else if (!nanosuit.isEquipped()) {
+                Messages.sendToClients(new NanosuitEquipS2CPacket(player, to, NanosuitEquipS2CPacket.Action.Equip));
+                nanosuit.onEquipServer();
             }
-            Messages.sendToPlayer(new NanosuitEquipS2CPacket(player, from, to, slot, NanosuitEquipS2CPacket.Action.Equip), (ServerPlayer) player);
         }
     }
     /** Parameters:
@@ -127,41 +132,11 @@ public class NanosuitItem extends ArmorItem implements OptifineRenderableArmorPi
      *   **/
     public void onUnEquipServer(LivingEntity entity, ItemStack from, ItemStack to, EquipmentSlot slot) {
         if (entity instanceof Player player) {
-            Nanosuit nanosuit = NanosuitUtilities.getNanosuit(player);
+            Nanosuit nanosuit = NanosuitUtilities.GetNanosuit(player);
             if (nanosuit != null)
-                nanosuit.onUnEquipServer(from, to);
-            NanosuitUtilities.setNanosuit(player, null);
-            Messages.sendToPlayer(new NanosuitEquipS2CPacket(player, from, to, slot, NanosuitEquipS2CPacket.Action.UnEquip), (ServerPlayer) player);
-        }
-    }
-    /** Parameters:
-     *   - entity: the entity it is being equipped on.
-     *   - to: the item stack being equipped. (Note: to.getItem() == this)
-     *   - from: the item stack being replaced.
-     *   - slot: the equipment slot, (i.e. EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.BOOTS) that 'to' is being placed into
-     *   **/
-    public void onEquipClient(LivingEntity entity, ItemStack from, ItemStack to, EquipmentSlot slot) {
-        if (entity instanceof Player player) {
-            if (NanosuitUtilities.getNanosuit(player) == null && NanosuitUtilities.hasANanosuitArmorSet(player)) {
-                Nanosuit nanosuit = this.createNanosuit(player);
-                nanosuit.onEquipClient(from, to);
-                NanosuitUtilities.setNanosuit(player, nanosuit);
-            }
-        }
-    }
-    /** Parameters:
-     *   - entity: the entity it is being equipped on.
-     *   - to: the item stack being equipped.
-     *   - from: the item stack being replaced. (Note: from.getItem() == this)
-     *   - slot: the equipment slot, (i.e. EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.BOOTS) that 'to' is being placed into
-     *   **/
-    public void onUnEquipClient(LivingEntity entity, ItemStack from, ItemStack to, EquipmentSlot slot) {
-        if (entity instanceof Player player) {
-            Nanosuit nanosuit = NanosuitUtilities.getNanosuit(player);
-            if (nanosuit != null) {
-                nanosuit.onUnEquipClient(from, to);
-                NanosuitUtilities.setNanosuit(player, null);
-            }
+                nanosuit.onUnEquipServer();
+            NanosuitUtilities.SetNanosuit(player, null);
+            Messages.sendToClients(new NanosuitEquipS2CPacket(player, to, NanosuitEquipS2CPacket.Action.UnEquip));
         }
     }
 
@@ -186,7 +161,7 @@ public class NanosuitItem extends ArmorItem implements OptifineRenderableArmorPi
 		return suitMode.getName();
 	}
 
-    public NanoSuitUpgrade[] getUpgrades() {
+    public NanosuitUpgrade[] getUpgrades() {
         return upgrades;
     }
 
@@ -202,49 +177,62 @@ public class NanosuitItem extends ArmorItem implements OptifineRenderableArmorPi
     @Override
     @NotNull
     public String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
-        return getTexture(stack, entity, slot, type);
+        if (entity instanceof Player player)
+            return GetTexture(stack, ICrysisModPlayer.Cast(player).getNanosuit());
+        return GetTexture(stack, null);
     }
-    public static String getTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type){
-        Level level = entity.level();
-		if (entity instanceof Player player && level.isClientSide && NanosuitUtilities.hasNanosuit1(player) && PlayerData.getMode(player) == SuitMode.CLOAK_ENGAGED) {
-            return CrysisMod.MODID + ":textures/models/armor/cloak_layer_1.png";
+
+    public static String GetTexture(ItemStack stack, @Nullable Nanosuit suit){
+		if (suit != null && suit.isInvisible()) {
+            return CrysisMod.MODID + ":textures/models/armor/cloak.png";
         } else {
-            return CrysisMod.MODID + ":textures/models/armor/" + (stack.getItem() instanceof NanosuitItem item ? item.suitName : "") + "_layer_1.png";
+            return CrysisMod.MODID + ":textures/models/armor/" + ((NanosuitItem) stack.getItem()).suitName + ".png";
         }
     }
 
+    public NanosuitProperties getProperties() {
+        return properties;
+    }
+
     @Override
-    public void getModel(Consumer<ItemModelHiddenFromServer<HumanoidModel<? extends Entity>>> consumer) {
-        consumer.accept(new ItemModelHiddenFromServer<>() {
+    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
+        consumer.accept(new IClientItemExtensions() {
             NanosuitModel<? extends LivingEntity> armorModel;
 
-            public HumanoidModel<? extends LivingEntity> getModel(LivingEntity living, ItemStack stack, EquipmentSlot slot, HumanoidModel<LivingEntity> defaultModel) {
+            @Override
+            public @NotNull HumanoidModel<?> getHumanoidArmorModel(LivingEntity pLiving, ItemStack pStack, EquipmentSlot pSlot, HumanoidModel<?> pDefaultModel) {
                 if (armorModel == null) {
-                    armorModel = createModel(living, stack, slot, defaultModel);
+                    armorModel = NanosuitItem.this.createModel(pLiving, pStack, pSlot, pDefaultModel);
                 }
-                armorModel.crouching = living.isShiftKeyDown();
-                armorModel.riding = defaultModel.riding;
-                armorModel.young = living.isBaby();
-                if (living instanceof Player player) {
-                    Nanosuit nanosuit = NanosuitUtilities.getNanosuit(player);
+                armorModel.crouching = pLiving.isShiftKeyDown();
+                armorModel.riding = pDefaultModel.riding;
+                armorModel.young = pLiving.isBaby();
+                if (pLiving instanceof Player player) {
+                    Nanosuit nanosuit = NanosuitUtilities.GetNanosuit(player);
                     if (nanosuit != null) {
-                        SuitMode mode = PlayerData.getMode(player);
-                        armorModel.color = nanosuit.getOverlayColor(mode);
+                        armorModel.color = nanosuit.getOverlayColor();
+                        armorModel.overlayTexture = nanosuit.getOverlayTexture();
                     }
                 }
                 return armorModel;
             }
+
+            @Override
+            public @NotNull Model getGenericArmorModel(LivingEntity pLiving, ItemStack pStack, EquipmentSlot pSlot, HumanoidModel<?> pDefaultModel) {
+                return getHumanoidArmorModel(pLiving, pStack, pSlot, pDefaultModel);
+            }
         });
+        super.initializeClient(consumer);
     }
 
     private NanosuitModel<? extends LivingEntity> createModel(LivingEntity living, ItemStack stack, EquipmentSlot slot, HumanoidModel<?> defaultModel) {
-        NanosuitModel<? extends LivingEntity> template = ClientProxy.getFirstPersonNanosuitModel();
+        NanosuitModel<? extends LivingEntity> template = ClientProxy.GetFirstPersonNanosuitModel();
 
         final ModelPart empty = new ModelPart(Collections.emptyList(), Collections.emptyMap());
 
-        return switch (slot){
+        return switch (slot) {
             default -> /* HEAD */new NanosuitModel<>(new ModelPart(Collections.emptyList(), Map.of(
-                    "head", template.Head,
+                    "head", template.head,
                     "hat", empty,
                     "body", empty,
                     "right_arm", empty,
@@ -256,9 +244,9 @@ public class NanosuitItem extends ArmorItem implements OptifineRenderableArmorPi
             case CHEST -> new NanosuitModel<>(new ModelPart(Collections.emptyList(), Map.of(
                     "head", empty,
                     "hat", empty,
-                    "body", template.Body,
-                    "right_arm", template.RightArm,
-                    "left_arm", template.LeftArm,
+                    "body", template.body,
+                    "right_arm", template.rightArm,
+                    "left_arm", template.leftArm,
                     "right_leg", empty,
                     "left_leg", empty,
                     "right_boot", empty,
@@ -269,8 +257,8 @@ public class NanosuitItem extends ArmorItem implements OptifineRenderableArmorPi
                     "body", empty,
                     "right_arm", empty,
                     "left_arm", empty,
-                    "right_leg", template.RightLeg,
-                    "left_leg", template.LeftLeg,
+                    "right_leg", template.rightLeg,
+                    "left_leg", template.leftLeg,
                     "right_boot", empty,
                     "left_boot", empty)));
             case FEET -> new NanosuitModel<>(new ModelPart(Collections.emptyList(), Map.of(
@@ -279,8 +267,8 @@ public class NanosuitItem extends ArmorItem implements OptifineRenderableArmorPi
                     "body", empty,
                     "right_arm", empty,
                     "left_arm", empty,
-                    "right_leg", template.RightBoot,
-                    "left_leg", template.LeftBoot,
+                    "right_leg", template.rightBoot,
+                    "left_leg", template.leftBoot,
                     "right_boot", empty,
                     "left_boot", empty)));
         };

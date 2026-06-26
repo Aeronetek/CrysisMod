@@ -1,17 +1,14 @@
 package com.blaster.crysismod.item;
 
 import com.blaster.crysismod.CrysisMod;
-import com.blaster.crysismod.damagesource.ModDamageTypes;
-import com.blaster.crysismod.entity.ModEntityTypes;
-import com.blaster.crysismod.item.custom.*;
+import com.blaster.crysismod.item.custom.NanosuitOneItem;
+import com.blaster.crysismod.item.custom.NanosuitTwoItem;
 import com.blaster.crysismod.nanosuit_functions.SuitMode;
+import com.blaster.crysismod.nanosuit_functions.upgrades.NanosuitUpgrade;
 import com.blaster.crysismod.nanosuit_functions.upgrades.types.*;
-import com.blaster.crysismod.sound.ModSounds;
-
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
-import net.minecraftforge.common.ForgeSpawnEggItem;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -30,450 +27,320 @@ public class ModItems {
             () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> NANO_FIBERS = ITEMS.register("nano_fibers",
             () -> new Item(new Item.Properties()));
-    public static final RegistryObject<Item> RAW_URANIUM = ITEMS.register("raw_uranium",
-            () -> new Item(new Item.Properties()));
-    public static final RegistryObject<Item> DEPLETED_URANIUM = ITEMS.register("depleted_uranium",
-            () -> new Item(new Item.Properties()));
-    public static final RegistryObject<Item> ENRICHED_URANIUM = ITEMS.register("enriched_uranium",
-            () -> new Item(new Item.Properties()));
 
-    public static final RegistryObject<Item> RAW_TIN = ITEMS.register("raw_tin",
-            () -> new Item(new Item.Properties()));
-    public static final RegistryObject<Item> TIN_INGOT = ITEMS.register("tin_ingot",
-            () -> new Item(new Item.Properties()));
-    public static final RegistryObject<Item> TIN_NUGGET = ITEMS.register("tin_nugget",
-            () -> new Item(new Item.Properties()));
+    private static final float Nanosuit2MovementSpeed = 1.5f;
+    private static final float Nanosuit2SwimSpeed = 1.5f * 0.5f;
+    private static final float Nanosuit2MineSpeed = 1.5f * 2.5f;
+    private static final float Nanosuit2AttackSpeed = 1.5f * 0.5f;
 
-    // Ranged Weapons
-    public static final RegistryObject<Item> PREDATOR_BOW = ITEMS.register("predator_bow",
-            () -> new PredatorBowItem(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> DETONATOR = ITEMS.register("detonator",
-            () -> new DetonatorItem(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> PISTOL = ITEMS.register("pistol",
-            () -> new PistolItem((GunProperties) new GunProperties()
-                    .fallTime(60)
-                    .cooldown(0)
-                    .scopingX(-0.56f)
-                    .scopingY(0.25f)
-                    .scopingZ(0.25f)
-                    .clipSize(20)
-                    .fireSound(ModSounds.PISTOL_SHOOT.get())
-                    .recoil(4.5f)
-                    .projectileSpeed(0.5f)
-                    .stacksTo(1)));
-    public static final RegistryObject<Item> PRECISION_RIFLE = ITEMS.register("precision_rifle",
-            () -> new PrecisionRifleItem((GunProperties) new GunProperties()
-                    .gunDamage(20f)
-                    .critDamage(5f)
-                    .fallTime(80)
-                    .cooldown(1.0f)
-                    .scopingX(-0.53f)
-                    .scopingY(0.45f)
-                    .scopingZ(0.30f)
-                    .clipSize(10)
-                    .fireSound(ModSounds.PRECISION_RIFLE_SHOOT.get())
-                    .recoil(15.0f)
-                    .type(GunProperties.GunType.SNIPER)
-                    .stacksTo(1)));
-    public static final RegistryObject<Item> SCAR = ITEMS.register("scar",
-            () -> new ScarItem((GunProperties) new GunProperties()
-                    .gunDamage(1.85f)
-                    .critDamage(2f)
-                    .fallTime(40)
-                    .cooldown(0.1f)
-                    .scopingX(-0.53f)
-                    .scopingY(0.45f)
-                    .scopingZ(0.30f)
-                    .clipSize(40)
-                    .fireSound(ModSounds.MACHINE_GUN_SHOOT.get())
-                    .recoil(5.5f)
-                    .projectileSpeed(0.75f)
-                    .type(GunProperties.GunType.RIFLE)
-                    .stacksTo(1)));
-    public static final RegistryObject<Item> FY71 = ITEMS.register("fy71",
-            () -> new Fy71Item((GunProperties) new GunProperties()
-                    .gunDamage(1.75f)
-                    .critDamage(2f)
-                    .fallTime(40)
-                    .cooldown(0.1f)
-                    .scopingX(-0.53f)
-                    .scopingY(0.45f)
-                    .scopingZ(0.5f)
-                    .projectileSpeed(0.75f)
-                    .fireSound(ModSounds.MACHINE_GUN_SHOOT.get())
-                    .type(GunProperties.GunType.RIFLE)
-                    .stacksTo(1)));
-    public static final RegistryObject<Item> SMG = ITEMS.register("smg",
-            () -> new RapidFireGunItem((GunProperties) new GunProperties()
-                    .gunDamage(1.5f)
-                    .critDamage(2f)
-                    .fallTime(40)
-                    .cooldown(0.1f)
-                    .scopingX(-0.53f)
-                    .scopingY(0.48f)
-                    .scopingZ(0.5f)
-                    .clipSize(50)
-                    .fireSound(ModSounds.MACHINE_GUN_SHOOT.get())
-                    .projectileSpeed(0.85f)
-                    .recoil(10f)
-                    .type(GunProperties.GunType.MACHINE_GUN)
-                    .stacksTo(1)));
-    public static final RegistryObject<Item> SHOTGUN = ITEMS.register("shotgun",
-            () -> new ShotgunItem((GunProperties) new GunProperties()
-                    .gunDamage(1f)
-                    .critDamage(2f)
-                    .fallTime(40)
-                    .cooldown(1.0f)
-                    .scopingX(-0.53f)
-                    .scopingY(0.45f)
-                    .scopingZ(0.5f)
-                    .clipSize(8)
-                    .fireSound(ModSounds.SHOTGUN_SHOOT.get())
-                    .projectileSpeed(0.5f)
-                    .recoil(9f)
-                    .type(GunProperties.GunType.RIFLE)
-                    .stacksTo(1)));
-    public static final RegistryObject<Item> GAUSS_RIFLE = ITEMS.register("gauss_rifle",
-            () -> new GaussRifleItem((GunProperties) new GunProperties()
-                    .gunDamage(30f)
-                    .critDamage(5f)
-                    .fallTime(100)
-                    .cooldown(2.5f)
-                    .scopingX(-0.535f)
-                    .scopingY(0.415f)
-                    .scopingZ(0.5f)
-                    .clipSize(5)
-                    .fireSound(ModSounds.GAUSS_RIFLE_SHOOT.get())
-                    .recoil(7.5f)
-                    .type(GunProperties.GunType.SNIPER)
-                    .stacksTo(1)));
-    public static final RegistryObject<Item> MINIGUN = ITEMS.register("minigun",
-            () -> new MinigunItem((GunProperties) new GunProperties()
-                    .gunDamage(1.25f)
-                    .critDamage(0f)
-                    .fallTime(60)
-                    .cooldown(0.05f)
-                    .scopingX(-0.0f)
-                    .scopingY(0.0f)
-                    .scopingZ(0.0f)
-                    .clipSize(100)
-                    .fireSound(ModSounds.MACHINE_GUN_SHOOT.get())
-                    .projectileSpeed(0.45f)
-                    .type(GunProperties.GunType.MACHINE_GUN)
-                    .recoil(3.5f)
-                    .stacksTo(1)));
-    public static final RegistryObject<Item> MOAC = ITEMS.register("moac",
-            () -> new MoacItem((GunProperties) new GunProperties()
-                    .gunDamage(1.75f)
-                    .critDamage(0f)
-                    .fallTime(60)
-                    .cooldown(0.1f)
-                    .scopingX(-0.0f)
-                    .scopingY(0.0f)
-                    .scopingZ(0.0f)
-                    .clipSize(50)
-                    .fireSound(ModSounds.MACHINE_GUN_SHOOT.get())
-                    .projectileSpeed(0.75f)
-                    .recoil(4.5f)
-                    .type(GunProperties.GunType.MACHINE_GUN)
-                    .stacksTo(1)));
-    public static final RegistryObject<Item> MISSILE_LAUNCHER = ITEMS.register("missile_launcher",
-            () -> new MissileLauncherItem((GunProperties) new GunProperties()
-                    .gunDamage(5f)
-                    .critDamage(2f)
-                    .cooldown(2.5f)
-                    .scopingX(-0.3425f)
-                    .scopingY(0.066f)
-                    .scopingZ(0.5f)
-                    .clipSize(1)
-                    .type(GunProperties.GunType.MISSILE_LAUNCHER)
-                    .recoil(9.5f)
-                    .fireSound(ModSounds.PRECISION_RIFLE_SHOOT.get())
-                    .stacksTo(1)));
-    public static final RegistryObject<Item> TAC_CANNON = ITEMS.register("tac_cannon",
-            () -> new TacCannonItem((GunProperties) new GunProperties()
-                    .gunDamage(40f)
-                    .critDamage(10f)
-                    .cooldown(5.0f)
-                    .scopingX(-0.3425f)
-                    .scopingY(0.066f)
-                    .scopingZ(0.5f)
-                    .clipSize(1)
-                    .fireSound(ModSounds.MACHINE_GUN_SHOOT.get())
-                    .recoil(20f)
-                    .type(GunProperties.GunType.MISSILE_LAUNCHER)
-                    .stacksTo(1)));
+    private static final float Nanosuit2BMovementSpeed = Nanosuit2MovementSpeed;
+    private static final float Nanosuit2BSwimSpeed = Nanosuit2SwimSpeed;
+    private static final float Nanosuit2BMineSpeed = Nanosuit2MineSpeed;
+    private static final float Nanosuit2BAttackSpeed = Nanosuit2AttackSpeed;
 
-    //Ammunition
-    public static final RegistryObject<Item> CARBON_IMPACT_ARROW = ITEMS.register("carbon_impact_arrow",
-            () -> new CarbonImpactArrowItem(new Item.Properties()));
-    public static final RegistryObject<Item> AIR_BURST_FRAGMENT_ARROW = ITEMS.register("air_burst_fragment_arrow",
-            () -> new AirBurstFragmentArrowItem(new Item.Properties()));
-    public static final RegistryObject<Item> SUPER_THERMITE_ARROW = ITEMS.register("super_thermite_arrow",
-            () -> new SuperThermiteArrowItem(new Item.Properties()));
-    public static final RegistryObject<Item> ELECTRO_ARROW = ITEMS.register("electro_arrow",
-            () -> new ElectroArrowItem(new Item.Properties()));
-    public static final RegistryObject<Item> RECON_ARROW = ITEMS.register("recon_arrow",
-            () -> new ReconArrowItem(new Item.Properties()));
-    public static final RegistryObject<Item> BULLET = ITEMS.register("bullet",
-            () -> new Item(new Item.Properties()));
-    public static final RegistryObject<Item> MISSILE = ITEMS.register("missile",
-            () -> new Item(new Item.Properties()));
-    public static final RegistryObject<Item> GAUSS_BULLET = ITEMS.register("gauss_bullet",
-            () -> new Item(new Item.Properties()));
-    public static final RegistryObject<Item> TACTICAL_NUCLEAR_GRENADE = ITEMS.register("tactical_nuclear_grenade",
-            () -> new Item(new Item.Properties()));
-    public static final RegistryObject<Item> C4 = ITEMS.register("c4",
-            () -> new C4Item(new Item.Properties()));
-    public static final RegistryObject<Item> LAND_MINE = ITEMS.register("land_mine",
-            () -> new LandMineItem(new Item.Properties()));
-    public static final RegistryObject<Item> FRAG_GRENADE = ITEMS.register("frag_grenade",
-            () -> new FragGrenadeItem(new Item.Properties()));
-    public static final RegistryObject<Item> FLASHBANG_GRENADE = ITEMS.register("flashbang",
-            () -> new FlashbangItem(new Item.Properties()));
-    public static final RegistryObject<Item> SMOKE_GRENADE = ITEMS.register("smoke_grenade",
-            () -> new SmokeGrenadeItem(new Item.Properties()));
+    private static final float Nanosuit1MovementSpeed = 3f;
+    private static final float Nanosuit1SwimSpeed = 1.9f * 0.5f;
+    private static final float Nanosuit1MineSpeed = 1.9f * 2.5f;
+    private static final float Nanosuit1AttackSpeed = 1.9f * 0.5f;
 
-    private static final float Nanosuit2Speed = 1.5f;
-    private static final float Nanosuit2BSpeed = Nanosuit2Speed;
-    private static final float Nanosuit1Speed = 1.325f;
-    private static final float NanosuitKPASpeed = 1.25f;
-    private static final float NanosuitRemasteredSpeed = 1.4f;
+    private static final float NanosuitKpaMovementSpeed = 2f;
+    private static final float NanosuitKpaSwimSpeed = 1.25f * 0.5f;
+    private static final float NanosuitKpaMineSpeed = 1.25f * 2.5f;
+    private static final float NanosuitKpaAttackSpeed = 1.25f * 0.5f;
+
+    private static final float NanosuitRemasteredMovementSpeed = 2.0f;
+    private static final float NanosuitRemasteredSwimSpeed = 1.5f * 0.5f;
+    private static final float NanosuitRemasteredMineSpeed = 1.5f * 2.5f;
+    private static final float NanosuitRemasteredAttackSpeed = 1.5f * 0.5f;
+
     // Nanosuit 2
     private static final NanosuitProperties nanosuit2Properties = new NanosuitProperties()
-    		.defaultSuitMode(SuitMode.NULL)
+            .rechargePerSecond(30.f)
+            .maxRechargeTimer(3.f)
+            .defaultSuitMode(SuitMode.NULL)
     		.strengthAttackDrain(20)
-    		.armorDrain(0.075f)
-            .damageToEnergyMultiplier(3.0f)
-            .strengthDamage(25)
+    		.armorDrain(2)
+            .damageToEnergyMultiplier(2.25f)
+            .strengthDamage(15)
             .jumpEnergyDrain(15)
             .jumpHeight(2.5f)
-            .speed(Nanosuit2Speed)
-            .speedDrain(0.165f)
-            .cloakDrain(1.0f)
+            .movementSpeed(Nanosuit2MovementSpeed)
+            .swimSpeed(Nanosuit2SwimSpeed)
+            .mineSpeed(Nanosuit2MineSpeed)
+            .attackSpeed(Nanosuit2AttackSpeed)
+            .speedDrain(10)
+            .cloakDrain(15.0f)
             .allowedModes(SuitMode.MAXIMUM_ARMOR, SuitMode.CLOAK_ENGAGED, SuitMode.MAXIMUM_STRENGTH, SuitMode.MAXIMUM_SPEED, SuitMode.NULL)
             .energyDependantModes(SuitMode.MAXIMUM_ARMOR, SuitMode.CLOAK_ENGAGED)
             .themeColor(Color.WHITE)
             .selectionColor(new Color(183, 5, 5));
 
+    private static final NanosuitProperties nanosuit2BProperties = new NanosuitProperties()
+            .rechargePerSecond(30.f)
+            .maxRechargeTimer(1.0f)
+            .armorDrain(2)
+            .defaultSuitMode(SuitMode.NULL)
+            .strengthAttackDrain(20)
+            .damageToEnergyMultiplier(2.25f)
+            .jumpEnergyDrain(15)
+            .strengthDamage(15)
+            .jumpHeight(2.15f)
+            .movementSpeed(Nanosuit2BMovementSpeed)
+            .swimSpeed(Nanosuit2BSwimSpeed)
+            .mineSpeed(Nanosuit2BMineSpeed)
+            .attackSpeed(Nanosuit2BAttackSpeed)
+            .speedDrain(10)
+            .cloakDrain(15)
+            .allowedModes(SuitMode.MAXIMUM_ARMOR, SuitMode.CLOAK_ENGAGED, SuitMode.MAXIMUM_STRENGTH, SuitMode.MAXIMUM_SPEED, SuitMode.NULL)
+            .energyDependantModes(SuitMode.MAXIMUM_ARMOR, SuitMode.CLOAK_ENGAGED)
+            .themeColor(new Color(55, 131, 141))
+            .selectionColor(new Color(183, 5, 5));
+
+    private static final NanosuitProperties nanosuit1Properties = new NanosuitProperties()
+            .rechargePerSecond(16.666666f)
+            .maxRechargeTimer(1.f)
+            .damageToEnergyMultiplier(5.0f)
+            .jumpHeight(2.025f)
+            .jumpEnergyDrain(35)
+            .strengthAttackDrain(30)
+            .strengthDamage(10f)
+            .movementSpeed(Nanosuit1MovementSpeed)
+            .swimSpeed(Nanosuit1SwimSpeed)
+            .mineSpeed(Nanosuit1MineSpeed)
+            .attackSpeed(Nanosuit1AttackSpeed)
+            .jumpEnergyDrain(30)
+            .speedDrain(100)
+            .cloakDrain(30);
+
+    private static final NanosuitProperties nanosuitKPAProperties = new NanosuitProperties()
+            .rechargePerSecond(16.666666f)
+            .maxRechargeTimer(0.75f)
+            .damageToEnergyMultiplier(6.0f)
+            .jumpEnergyDrain(40)
+            .jumpHeight(1.75f)
+            .strengthAttackDrain(35)
+            .movementSpeed(NanosuitKpaMovementSpeed)
+            .swimSpeed(NanosuitKpaSwimSpeed)
+            .mineSpeed(NanosuitKpaMineSpeed)
+            .attackSpeed(NanosuitKpaAttackSpeed)
+            .speedDrain(100f)
+            .strengthDamage(9)
+            .cloakDrain(35)
+            .themeColor(new Color(234, 250, 57))
+            .selectionColor(new Color(255, 136, 0));
+
+    private static final NanosuitProperties nanosuitRemasteredProperties = new NanosuitProperties()
+            .rechargePerSecond(16.666666f)
+            .maxRechargeTimer(1.f)
+            .damageToEnergyMultiplier(3.5f)
+            .armorDrain(5)
+            .strengthAttackDrain(20)
+            .jumpEnergyDrain(15)
+            .strengthDamage(12.5f)
+            .jumpHeight(2.15f)
+            .movementSpeed(NanosuitRemasteredMovementSpeed)
+            .swimSpeed(NanosuitRemasteredSwimSpeed)
+            .mineSpeed(NanosuitRemasteredMineSpeed)
+            .attackSpeed(NanosuitRemasteredAttackSpeed)
+            .speedDrain(24)
+            .cloakDrain(15)
+            .energyDependantModes(SuitMode.MAXIMUM_ARMOR, SuitMode.CLOAK_ENGAGED)
+            .allowedModes(SuitMode.MAXIMUM_ARMOR, SuitMode.CLOAK_ENGAGED, SuitMode.MAXIMUM_STRENGTH, SuitMode.MAXIMUM_SPEED, SuitMode.NULL)
+            .defaultSuitMode(SuitMode.NULL);
+
+    private static final NanosuitUpgrade[] NANOSUIT_2_HELMET_UPGRADES = {
+        new ArmorUpgrade(Component.translatable("nanosuit2.upgrade.helmet1"), 1, 0.5f, 1, 7),
+        new StrengthUpgrade(Component.translatable("nanosuit2.upgrade.helmet2"), 1, 1.15f, 1, 1, 19),
+        new ArmorUpgrade(Component.translatable("nanosuit2.upgrade.helmet3"), 0.5F, 1, 1, 24)
+    };
+
+    private static final NanosuitUpgrade[] NANOSUIT_2_CHESTPLATE_UPGRADES = {
+        new ArmorUpgrade(Component.translatable("nanosuit2.upgrade.chestplate1"), 1.5f, 0.5f, 1.5f, 5),
+        new StrengthUpgrade(Component.translatable("nanosuit2.upgrade.chestplate2"), 1.25f,  1, 1, 1, 15),
+        new SpeedUpgrade(Component.translatable("nanosuit2.upgrade.chestplate3"),  1.f, 1.f, 1.5f, 1.5f, 1.f, 23)
+    };
+
+    private static final NanosuitUpgrade[] NANOSUIT_2_LEGGINGS_UPGRADES = {
+        new StrengthUpgrade(Component.translatable("nanosuit2.upgrade.leggings1"), 1, 1, 0.75f, 0.75f, 9),
+        new SpeedUpgrade(Component.translatable("nanosuit2.upgrade.leggings2"), 1.2074999f, 1.2074999f, 1.f, 1.f, 1, 17),
+        new CloakUpgrade(Component.translatable("nanosuit2.upgrade.leggings3"),  0.75f, 28)
+    };
+
+    private static final NanosuitUpgrade[] NANOSUIT_2_BOOTS_UPGRADES = {
+        new SpeedUpgrade(Component.translatable("nanosuit2.upgrade.boots1"), 0.75f, 1.f, 1.f, 1.f, 0.5f, 5),
+        new CloakUpgrade(Component.translatable("nanosuit2.upgrade.boots2"), 0.75f, 15),
+        new AirStompUpgrade(Component.translatable("nanosuit2.upgrade.boots3"),  30)
+    };
+
+    private static final NanosuitUpgrade[] NANOSUIT_1_HELMET_UPGRADES = {
+        new ArmorUpgrade(Component.translatable("nanosuit1.upgrade.helmet1"), 1, 0.85f, 1, 4),
+        new SpeedUpgrade(Component.translatable("nanosuit1.upgrade.helmet2"), 1.25f, 1.25f, 1.25f, 1.25f, 1.f, 14),
+        new DamageReductionUpgrade(Component.translatable("nanosuit1.upgrade.helmet3"), 15, 27)
+    };
+    private static final NanosuitUpgrade[] NANOSUIT_1_CHESTPLATE_UPGRADES = {
+        new ArmorUpgrade(Component.translatable("nanosuit1.upgrade.chestplate1"), 1, 0.85f, 1, 14),
+        new StrengthUpgrade(Component.translatable("nanosuit1.upgrade.chestplate2"), 1.25f, 1, 0.9f, 0.9f, 13),
+        new DamageReductionUpgrade(Component.translatable("nanosuit1.upgrade.chestplate3"), 15, 26)
+    };
+    private static final NanosuitUpgrade[] NANOSUIT_1_LEGGINGS_UPGRADES = {
+        new SpeedUpgrade(Component.translatable("nanosuit1.upgrade.leggings1"), 1.f, 1.f, 1.f, 1.f, 0.5f, 15),
+        new CloakUpgrade(Component.translatable("nanosuit1.upgrade.leggings2"), 0.6f, 18),
+        new DamageReductionUpgrade(Component.translatable("nanosuit1.upgrade.leggings3"), 15, 27)
+    };
+    private static final NanosuitUpgrade[] NANOSUIT_1_BOOTS_UPGRADES = {
+        new StrengthUpgrade(Component.translatable("nanosuit1.upgrade.boots1"), 1, 1.15f, 1, 1, 7),
+        new SpeedUpgrade(Component.translatable("nanosuit1.upgrade.boots2"), 1.f, 1.f, 1.5f, 1.5f, 1.f, 12),
+        new DamageReductionUpgrade(Component.translatable("nanosuit1.upgrade.boots3"), 15, 27)
+    };
+
+    public static final NanosuitUpgrade[] NANOSUIT_REMASTERED_HELMET_UPGRADES = {
+        new ArmorUpgrade(Component.translatable("nanosuitRemastered.upgrade.helmet1"), 0.85f, 1, 1.15f, 4),
+        new SpeedUpgrade(Component.translatable("nanosuitRemastered.upgrade.helmet2"), 1.25f, 1.25f, 1.25f, 1.25f, 1, 27),
+        new StrengthUpgrade(Component.translatable("nanosuitRemastered.upgrade.helmet3"), 1f, 1.25f, 1, 1, 32)
+    };
+    public static final NanosuitUpgrade[] NANOSUIT_REMASTERED_CHESTPLATE_UPGRADES = {
+        new ArmorUpgrade(Component.translatable("nanosuitRemastered.upgrade.chestplate1"), 1, 0.85f, 1, 14),
+        new StrengthUpgrade(Component.translatable("nanosuitRemastered.upgrade.chestplate2"), 1.25f, 1, 0.9f, 0.9f, 26),
+        new DamageReductionUpgrade(Component.translatable("nanosuitRemastered.upgrade.chestplate3"), 50, 26)
+    };
+    public static final NanosuitUpgrade[] NANOSUIT_REMASTERED_LEGGINGS_UPGRADES = {
+        new CloakUpgrade(Component.translatable("nanosuitRemastered.upgrade.leggings1"), 0.6f, 18),
+        new SpeedUpgrade(Component.translatable("nanosuitRemastered.upgrade.leggings2"), 1.f, 1.f, 1.f, 1.f, 0.9f, 15),
+        new StrengthUpgrade(Component.translatable("nanosuitRemastered.upgrade.leggings3"), 1, 1, 0.85f, 1, 15)
+    };
+    public static final NanosuitUpgrade[] NANOSUIT_REMASTERED_BOOTS_UPGRADES = {
+        new SpeedUpgrade(Component.translatable("nanosuitRemastered.upgrade.boots1"), 1.f, 1.f, 1.5f, 1.5f, 1.f, 6),
+        new StrengthUpgrade(Component.translatable("nanosuitRemastered.upgrade.boots2"), 1, 1, 0.9f, 0.875f, 7),
+        new ArmorUpgrade(Component.translatable("nanosuitRemastered.upgrade.boots3"), 1, 1, 1.25f, 7)
+    };
+
     public static final RegistryObject<Item> NANOSUIT_2_HELMET = ITEMS.register("nanosuit_2_helmet",
-            () -> new NanosuitTwoItem(ModArmorMaterials.NANOSUIT_2, ArmorItem.Type.HELMET, "nanosuit_2", nanosuit2Properties,
-                        new ArmorUpgrade(Component.translatable("nanosuit2.upgrade.helmet1"), 1, 0.5f, 1, 7),
-                        new StrengthUpgrade(Component.translatable("nanosuit2.upgrade.helmet2"), 1, 1.15f, 1, 1, 19),
-                        new ArmorUpgrade(Component.translatable("nanosuit2.upgrade.helmet3"), 0.5F, 1, 1, 24)
-                    ));
+            () -> new NanosuitTwoItem(ModArmorMaterials.NANOSUIT_2, ArmorItem.Type.HELMET, "nanosuit_2",
+                nanosuit2Properties,
+                NANOSUIT_2_HELMET_UPGRADES
+            ));
     public static final RegistryObject<Item> NANOSUIT_2_CHESTPLATE = ITEMS.register("nanosuit_2_chestplate",
-            () -> new NanosuitTwoItem(ModArmorMaterials.NANOSUIT_2, ArmorItem.Type.CHESTPLATE, "nanosuit_2", nanosuit2Properties,
-                    new ArmorUpgrade(Component.translatable("nanosuit2.upgrade.chestplate1"), 1.5f, 0.5f, 1.5f, 5),
-                    new StrengthUpgrade(Component.translatable("nanosuit2.upgrade.chestplate2"), 1.25f,  1, 1, 1, 23),
-                    new CloakUpgrade(Component.translatable("nanosuit2.upgrade.chestplate3"),  0.75f, 28)
-                    ));
+            () -> new NanosuitTwoItem(ModArmorMaterials.NANOSUIT_2, ArmorItem.Type.CHESTPLATE, "nanosuit_2",
+                nanosuit2Properties,
+                NANOSUIT_2_CHESTPLATE_UPGRADES
+            ));
 
     public static final RegistryObject<Item> NANOSUIT_2_LEGGINGS = ITEMS.register("nanosuit_2_leggings",
-            () -> new NanosuitTwoItem(ModArmorMaterials.NANOSUIT_2, ArmorItem.Type.LEGGINGS, "nanosuit_2", nanosuit2Properties,
-                    new StrengthUpgrade(Component.translatable("nanosuit2.upgrade.leggings1"), 1, 1, 0.75f, 0.75f, 9),
-                    new SpeedUpgrade(Component.translatable("nanosuit2.upgrade.leggings2"), 1.05f, 1, 17),
-                    new SpeedUpgrade(Component.translatable("nanosuit2.upgrade.leggings3"), 1.15f, 1, 25)
+            () -> new NanosuitTwoItem(ModArmorMaterials.NANOSUIT_2, ArmorItem.Type.LEGGINGS, "nanosuit_2",
+                nanosuit2Properties,
+                NANOSUIT_2_LEGGINGS_UPGRADES
             ));
 
     public static final RegistryObject<Item> NANOSUIT_2_BOOTS = ITEMS.register("nanosuit_2_boots",
-            () -> new NanosuitTwoItem(ModArmorMaterials.NANOSUIT_2, ArmorItem.Type.BOOTS, "nanosuit_2", nanosuit2Properties,
-                    new SpeedUpgrade(Component.translatable("nanosuit2.upgrade.boots1"), 0.75f, 0.5f, 5),
-                    new CloakUpgrade(Component.translatable("nanosuit2.upgrade.boots2"), 0.75f, 15),
-                    new AirStompUpgrade(Component.translatable("nanosuit2.upgrade.boots3"),  30)
+            () -> new NanosuitTwoItem(ModArmorMaterials.NANOSUIT_2, ArmorItem.Type.BOOTS, "nanosuit_2",
+                nanosuit2Properties,
+                NANOSUIT_2_BOOTS_UPGRADES
             ));
 
 
     // Nanosuit 2B
 
-    private static final NanosuitProperties nanosuit2BProperties = new NanosuitProperties()
-    		.armorDrain(0.1f)
-    		.defaultSuitMode(SuitMode.NULL)
-    		.strengthAttackDrain(20)
-    		.damageToEnergyMultiplier(3)
-    		.jumpEnergyDrain(15)
-    		.strengthDamage(25)
-    		.jumpHeight(2.15f)
-    		.speed(Nanosuit2BSpeed)
-    		.speedDrain(0.165f)
-    		.cloakDrain(1)
-			.allowedModes(SuitMode.MAXIMUM_ARMOR, SuitMode.CLOAK_ENGAGED, SuitMode.MAXIMUM_STRENGTH, SuitMode.MAXIMUM_SPEED, SuitMode.NULL)
-            .energyDependantModes(SuitMode.MAXIMUM_ARMOR, SuitMode.CLOAK_ENGAGED)
-            .themeColor(new Color(55, 131, 141))
-            .selectionColor(new Color(183, 5, 5));
-
     public static final RegistryObject<Item> NANOSUIT_2B_HELMET = ITEMS.register("nanosuit_2b_helmet",
             () -> new NanosuitTwoItem(ModArmorMaterials.NANOSUIT_2B, ArmorItem.Type.HELMET, "nanosuit_2b",
-                    nanosuit2BProperties,
-                    new ArmorUpgrade(Component.translatable("nanosuit2.upgrade.helmet1"), 1, 0.5f, 1, 7),
-                    new StrengthUpgrade(Component.translatable("nanosuit2.upgrade.helmet2"), 1, 1.15f, 1, 1, 19),
-                    new ArmorUpgrade(Component.translatable("nanosuit2.upgrade.helmet3"), 0.5F, 1, 1, 24)
+                nanosuit2BProperties,
+                NANOSUIT_2_HELMET_UPGRADES
             ));
 
     public static final RegistryObject<Item> NANOSUIT_2B_CHESTPLATE = ITEMS.register("nanosuit_2b_chestplate",
             () -> new NanosuitTwoItem(ModArmorMaterials.NANOSUIT_2B, ArmorItem.Type.CHESTPLATE, "nanosuit_2b",
-                    nanosuit2BProperties,
-                    new ArmorUpgrade(Component.translatable("nanosuit2.upgrade.chestplate1"), 1.5f, 0.5f, 1.5f, 5),
-                    new StrengthUpgrade(Component.translatable("nanosuit2.upgrade.chestplate2"), 1.25f,  1, 1, 1, 23),
-                    new CloakUpgrade(Component.translatable("nanosuit2.upgrade.chestplate3"),  0.75f, 28)
+                nanosuit2BProperties,
+                NANOSUIT_2_CHESTPLATE_UPGRADES
             ));
 
     public static final RegistryObject<Item> NANOSUIT_2B_LEGGINGS = ITEMS.register("nanosuit_2b_leggings",
             () -> new NanosuitTwoItem(ModArmorMaterials.NANOSUIT_2B, ArmorItem.Type.LEGGINGS, "nanosuit_2b",
-                    nanosuit2BProperties,
-                    new StrengthUpgrade(Component.translatable("nanosuit2.upgrade.leggings1"), 1, 1, 0.75f, 0.75f, 9),
-                    new SpeedUpgrade(Component.translatable("nanosuit2.upgrade.leggings2"), 1.15f, 1, 17),
-                    new SpeedUpgrade(Component.translatable("nanosuit2.upgrade.leggings3"), 1.15f, 1, 25)
+                nanosuit2BProperties,
+                NANOSUIT_2_LEGGINGS_UPGRADES
             ));
 
     public static final RegistryObject<Item> NANOSUIT_2B_BOOTS = ITEMS.register("nanosuit_2b_boots",
             () -> new NanosuitTwoItem(ModArmorMaterials.NANOSUIT_2B, ArmorItem.Type.BOOTS, "nanosuit_2b",
-                    nanosuit2BProperties,
-                    new SpeedUpgrade(Component.translatable("nanosuit2.upgrade.boots1"), 0.75f, 0.5f, 5),
-                    new CloakUpgrade(Component.translatable("nanosuit2.upgrade.boots2"), 0.75f, 15),
-                    new AirStompUpgrade(Component.translatable("nanosuit2.upgrade.boots3"),  30)
+                nanosuit2BProperties,
+                NANOSUIT_2_BOOTS_UPGRADES
             ));
 
     // Nanosuit 1
 
-    private static final NanosuitProperties nanosuit1Properties = new NanosuitProperties()
-    		.damageToEnergyMultiplier(6.0f)
-    		.jumpHeight(2.025f)
-    		.jumpEnergyDrain(35)
-    		.strengthAttackDrain(30)
-    		.speed(Nanosuit1Speed)
-    		.jumpEnergyDrain(30)
-    		.speedDrain(0.7575f)
-    		.cloakDrain(2.5f);
-
-
     public static final RegistryObject<Item> NANOSUIT_1_HELMET = ITEMS.register("nanosuit_1_helmet",
             () -> new NanosuitOneItem(ModArmorMaterials.NANOSUIT_1, ArmorItem.Type.HELMET, "nanosuit_1",
-                    nanosuit1Properties,
-                    new ArmorUpgrade(Component.translatable("nanosuit1.upgrade.helmet1"), 1, 0.85f, 1, 4),
-                    new SpeedUpgrade(Component.translatable("nanosuit1.upgrade.helmet2"), 1.25f, 1, 27)
-                    ));
+                nanosuit1Properties,
+                NANOSUIT_1_HELMET_UPGRADES
+            ));
 
     public static final RegistryObject<Item> NANOSUIT_1_CHESTPLATE = ITEMS.register("nanosuit_1_chestplate",
             () -> new NanosuitOneItem(ModArmorMaterials.NANOSUIT_1, ArmorItem.Type.CHESTPLATE, "nanosuit_1",
-                    nanosuit1Properties,
-                    new ArmorUpgrade(Component.translatable("nanosuit1.upgrade.chestplate1"), 1, 0.85f, 1, 14),
-                    new StrengthUpgrade(Component.translatable("nanosuit1.upgrade.chestplate2"), 1.25f, 1, 0.9f, 0.9f, 26)
+                nanosuit1Properties,
+                NANOSUIT_1_CHESTPLATE_UPGRADES
             ));
 
     public static final RegistryObject<Item> NANOSUIT_1_LEGGINGS = ITEMS.register("nanosuit_1_leggings",
             () -> new NanosuitOneItem(ModArmorMaterials.NANOSUIT_1, ArmorItem.Type.LEGGINGS, "nanosuit_1",
-                    nanosuit1Properties,
-                    new SpeedUpgrade(Component.translatable("nanosuit1.upgrade.leggings1"), 1, 0.85f, 15),
-                    new CloakUpgrade(Component.translatable("nanosuit1.upgrade.leggings2"), 0.8f, 18)
+                nanosuit1Properties,
+                NANOSUIT_1_LEGGINGS_UPGRADES
             ));
 
     public static final RegistryObject<Item> NANOSUIT_1_BOOTS = ITEMS.register("nanosuit_1_boots",
             () -> new NanosuitOneItem(ModArmorMaterials.NANOSUIT_1, ArmorItem.Type.BOOTS, "nanosuit_1",
-                    nanosuit1Properties,
-                    new StrengthUpgrade(Component.translatable("nanosuit1.upgrade.boots1"), 1, 1.15f, 1, 1, 7),
-                    new CloakUpgrade(Component.translatable("nanosuit1.upgrade.boots2"), 0.75f, 6)
+                nanosuit1Properties,
+                NANOSUIT_1_BOOTS_UPGRADES
             ));
 
     // Nanosuit KPA
 
-    private static final NanosuitProperties nanosuitKPAProperties = new NanosuitProperties()
-    		.jumpEnergyDrain(40)
-    		.jumpHeight(1.75f)
-    		.strengthAttackDrain(35)
-    		.speed(NanosuitKPASpeed)
-    		.speedDrain(1f)
-    		.strengthDamage(15)
-    		.cloakDrain(3.5f)
-            .themeColor(new Color(234, 250, 57))
-            .selectionColor(new Color(255, 136, 0));
-
     public static final RegistryObject<Item> NANOSUIT_KPA_HELMET = ITEMS.register("nanosuit_kpa_helmet",
             () -> new NanosuitOneItem(ModArmorMaterials.NANOSUIT_KPA, ArmorItem.Type.HELMET, "nanosuit_kpa",
-                    nanosuitKPAProperties,
-                    new ArmorUpgrade(Component.translatable("nanosuit1.upgrade.helmet1"), 1, 0.85f, 1, 4),
-                    new SpeedUpgrade(Component.translatable("nanosuit1.upgrade.helmet2"), 1.25f, 1, 27)
+                nanosuitKPAProperties,
+                NANOSUIT_1_HELMET_UPGRADES
             ));
 
     public static final RegistryObject<Item> NANOSUIT_KPA_CHESTPLATE = ITEMS.register("nanosuit_kpa_chestplate",
             () -> new NanosuitOneItem(ModArmorMaterials.NANOSUIT_KPA, ArmorItem.Type.CHESTPLATE, "nanosuit_kpa",
-                    nanosuitKPAProperties,
-                    new ArmorUpgrade(Component.translatable("nanosuit1.upgrade.chestplate1"), 1, 0.85f, 1, 14),
-                    new StrengthUpgrade(Component.translatable("nanosuit1.upgrade.chestplate2"), 1.25f, 1, 0.9f, 0.9f, 26)
+                nanosuitKPAProperties,
+                NANOSUIT_1_CHESTPLATE_UPGRADES
             ));
 
     public static final RegistryObject<Item> NANOSUIT_KPA_LEGGINGS = ITEMS.register("nanosuit_kpa_leggings",
             () -> new NanosuitOneItem(ModArmorMaterials.NANOSUIT_KPA, ArmorItem.Type.LEGGINGS, "nanosuit_kpa",
-                    nanosuitKPAProperties,
-                    new SpeedUpgrade(Component.translatable("nanosuit1.upgrade.leggings1"), 1, 0.85f, 15),
-                    new CloakUpgrade(Component.translatable("nanosuit1.upgrade.leggings2"), 0.8f, 18)
+                nanosuitKPAProperties,
+                NANOSUIT_1_LEGGINGS_UPGRADES
             ));
 
     public static final RegistryObject<Item> NANOSUIT_KPA_BOOTS = ITEMS.register("nanosuit_kpa_boots",
             () -> new NanosuitOneItem(ModArmorMaterials.NANOSUIT_KPA, ArmorItem.Type.BOOTS, "nanosuit_kpa",
-                    nanosuitKPAProperties,
-                    new StrengthUpgrade(Component.translatable("nanosuit1.upgrade.boots1"), 1, 1.15f, 1, 1, 7),
-                    new CloakUpgrade(Component.translatable("nanosuit1.upgrade.boots2"), 0.75f, 6)
+                nanosuitKPAProperties,
+                NANOSUIT_1_BOOTS_UPGRADES
             ));
 
     //Nanosuit Remastered
 
-    private static final NanosuitProperties nanosuitRemasteredProperties = new NanosuitProperties()
-    		.armorDrain(0.157f)
-    		.defaultSuitMode(SuitMode.MAXIMUM_STRENGTH)
-    		.strengthAttackDrain(20)
-    		.damageToEnergyMultiplier(3)
-    		.jumpEnergyDrain(15)
-    		.strengthDamage(25)
-    		.jumpHeight(2.15f)
-    		.speed(NanosuitRemasteredSpeed)
-    		.speedDrain(0.165f)
-    		.cloakDrain(1)
-            .energyDependantModes(SuitMode.MAXIMUM_ARMOR, SuitMode.CLOAK_ENGAGED);
-
     public static final RegistryObject<Item> NANOSUIT_REMASTERED_HELMET = ITEMS.register("nanosuit_remastered_helmet",
             () -> new NanosuitOneItem(ModArmorMaterials.NANOSUIT_REMASTERED, ArmorItem.Type.HELMET, "nanosuit_remastered",
-                    nanosuitRemasteredProperties,
-                    new ArmorUpgrade(Component.translatable("nanosuitRemastered.upgrade.helmet1"), 0.85f, 1, 1.15f, 4),
-                    new SpeedUpgrade(Component.translatable("nanosuitRemastered.upgrade.helmet2"), 1.25f, 1, 27),
-                    new StrengthUpgrade(Component.translatable("nanosuitRemastered.upgrade.helmet3"), 1f, 1.25f, 1, 1, 32)
+                nanosuitRemasteredProperties,
+                NANOSUIT_REMASTERED_HELMET_UPGRADES
             ));
 
     public static final RegistryObject<Item> NANOSUIT_REMASTERED_CHESTPLATE = ITEMS.register("nanosuit_remastered_chestplate",
             () -> new NanosuitOneItem(ModArmorMaterials.NANOSUIT_REMASTERED, ArmorItem.Type.CHESTPLATE, "nanosuit_remastered",
-                    nanosuitRemasteredProperties,
-                    new ArmorUpgrade(Component.translatable("nanosuitRemastered.upgrade.chestplate1"), 1, 0.85f, 1, 14),
-                    new StrengthUpgrade(Component.translatable("nanosuitRemastered.upgrade.chestplate2"), 1.25f, 1, 0.9f, 0.9f, 26),
-                    new DamageTypeReductionUpgrade(Component.translatable("nanosuitRemastered.upgrade.chestplate3"), ModDamageTypes.BULLETs, 50, 26)
+                nanosuitRemasteredProperties,
+                NANOSUIT_REMASTERED_CHESTPLATE_UPGRADES
             ));
 
     public static final RegistryObject<Item> NANOSUIT_REMASTERED_LEGGINGS = ITEMS.register("nanosuit_remastered_leggings",
             () -> new NanosuitOneItem(ModArmorMaterials.NANOSUIT_REMASTERED, ArmorItem.Type.LEGGINGS, "nanosuit_remastered",
-                    nanosuitRemasteredProperties,
-                    new CloakUpgrade(Component.translatable("nanosuitRemastered.upgrade.leggings1"), 0.8f, 18),
-                    new SpeedUpgrade(Component.translatable("nanosuitRemastered.upgrade.leggings2"), 1, 0.9f, 15),
-                    new StrengthUpgrade(Component.translatable("nanosuitRemastered.upgrade.leggings3"), 1, 1, 0.85f, 1, 15)
+                nanosuitRemasteredProperties,
+                NANOSUIT_REMASTERED_LEGGINGS_UPGRADES
             ));
 
     public static final RegistryObject<Item> NANOSUIT_REMASTERED_BOOTS = ITEMS.register("nanosuit_remastered_boots",
             () -> new NanosuitOneItem(ModArmorMaterials.NANOSUIT_REMASTERED, ArmorItem.Type.BOOTS, "nanosuit_remastered",
-                    nanosuitRemasteredProperties,
-                    new CloakUpgrade(Component.translatable("nanosuitRemastered.upgrade.boots1"), 0.75f, 6),
-                    new StrengthUpgrade(Component.translatable("nanosuitRemastered.upgrade.boots2"), 1, 1, 0.9f, 0.875f, 7),
-                    new ArmorUpgrade(Component.translatable("nanosuitRemastered.upgrade.boots3"), 1, 1, 1.25f, 7)
+                nanosuitRemasteredProperties,
+                NANOSUIT_REMASTERED_BOOTS_UPGRADES
             ));
-
-    //Spawn Eggs:
-
-    public static final RegistryObject<Item> EXPLOSIVE_BARREL = ITEMS.register("explosive_barrel",
-            () -> new ExplosiveBarrelItem(new Item.Properties()));
-
-    public static final RegistryObject<Item> SOLDIER_SPAWN_EGG = ITEMS.register("soldier_spawn_egg",
-            () -> new ForgeSpawnEggItem(ModEntityTypes.SOLDIER, new Color(55, 84, 32, 255).getRGB(), new Color(38, 52, 27, 255).getRGB(), new Item.Properties()));
-
-    public static final RegistryObject<Item> NANO_SOLDIER_SPAWN_EGG = ITEMS.register("nano_soldier_spawn_egg",
-            () -> new ForgeSpawnEggItem(ModEntityTypes.NANO_SOLDIER, new Color(102, 102, 51, 255).getRGB(), new Color(51, 51, 0, 255).getRGB(), new Item.Properties()));
-
 
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);

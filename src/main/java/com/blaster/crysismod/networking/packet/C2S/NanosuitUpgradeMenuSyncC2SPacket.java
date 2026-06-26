@@ -5,7 +5,6 @@ import com.blaster.crysismod.inventory.upgrade_menu.NanosuitUpgradeScreen;
 import com.blaster.crysismod.nanosuit_functions.upgrades.types.NanosuitArmorUpgrade;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -79,7 +78,7 @@ public class NanosuitUpgradeMenuSyncC2SPacket {
             if (!(menu instanceof NanosuitUpgradeMenu nanosuitMenu))
                 return;
 
-                nanosuitMenu.receivePacket(this);
+            nanosuitMenu.receivePacket(this);
         });
         return true;
     }

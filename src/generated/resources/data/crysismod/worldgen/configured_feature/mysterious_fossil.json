@@ -2,13 +2,75 @@
   "type": "minecraft:simple_block",
   "config": {
     "to_place": {
-      "type": "minecraft:simple_state_provider",
-      "state": {
-        "Name": "crysismod:mysterious_fossil",
-        "Properties": {
-          "facing": "north"
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "crysismod:buried_mysterious_fossil",
+            "Properties": {
+              "burried": "5",
+              "facing": "north",
+              "waterlogged": "true"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "crysismod:buried_mysterious_fossil",
+            "Properties": {
+              "burried": "5",
+              "facing": "east",
+              "waterlogged": "true"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "crysismod:buried_mysterious_fossil",
+            "Properties": {
+              "burried": "5",
+              "facing": "south",
+              "waterlogged": "true"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "crysismod:buried_mysterious_fossil",
+            "Properties": {
+              "burried": "5",
+              "facing": "west",
+              "waterlogged": "true"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "crysismod:buried_mysterious_fossil",
+            "Properties": {
+              "burried": "5",
+              "facing": "up",
+              "waterlogged": "true"
+            }
+          },
+          "weight": 1
+        },
+        {
+          "data": {
+            "Name": "crysismod:buried_mysterious_fossil",
+            "Properties": {
+              "burried": "5",
+              "facing": "down",
+              "waterlogged": "true"
+            }
+          },
+          "weight": 1
         }
-      }
+      ]
     }
   }
 }

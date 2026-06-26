@@ -1,8 +1,8 @@
 package com.blaster.crysismod.mixin.client;
 
 import com.blaster.crysismod.ClientProxy;
-import com.blaster.crysismod.mixin_interfaces.AnimatedHumanoid;
 import com.blaster.crysismod.client.model.NanosuitModel;
+import com.blaster.crysismod.mixin_interfaces.AnimatedHumanoid;
 import com.blaster.crysismod.nanosuit_functions.NanosuitUtilities;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Camera;
@@ -30,8 +30,8 @@ public class GameRendererMixin {
         PlayerModel<AbstractClientPlayer> model = ((PlayerRenderer) Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player)).getModel();
         AnimatedHumanoid humanoid = AnimatedHumanoid.get(model);
 
-        if (NanosuitUtilities.hasANanosuitChestplate(player)) {
-            NanosuitModel<LivingEntity> nanosuitModel = ClientProxy.getFirstPersonNanosuitModel();
+        if (NanosuitUtilities.HasANanosuitChestplate(player)) {
+            NanosuitModel<LivingEntity> nanosuitModel = ClientProxy.GetFirstPersonNanosuitModel();
             nanosuitModel.leftArm.resetPose();
             nanosuitModel.rightArm.resetPose();
             humanoid.setupAnim(player, nanosuitModel);

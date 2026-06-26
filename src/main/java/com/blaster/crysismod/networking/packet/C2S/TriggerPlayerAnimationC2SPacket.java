@@ -1,10 +1,8 @@
 package com.blaster.crysismod.networking.packet.C2S;
 
-import com.blaster.crysismod.client.animations.PlayerAnimationStates;
 import com.blaster.crysismod.networking.Messages;
 import com.blaster.crysismod.networking.packet.S2C.TriggerPlayerAnimationS2CPacket;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.network.NetworkEvent;
 

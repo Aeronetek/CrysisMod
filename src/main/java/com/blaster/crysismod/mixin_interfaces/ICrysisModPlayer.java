@@ -20,17 +20,17 @@ public interface ICrysisModPlayer {
     //                          Carrying
     // ************************************************************************
 
+    boolean hasCarriedEntity();
     Entity getCarriedEntity();
     Optional<UUID> getCarriedUUID();
     void setCarriedEntity(Entity entity);
 
+    default Player get() { return (Player) this; }
     default boolean isCarrying() {
         return getCarriedEntity() != null;
     }
 
-    void positionCarriedEntity(Entity entity);
-
-    static ICrysisModPlayer get(Player player) {
+    static ICrysisModPlayer Cast(Player player) {
         return (ICrysisModPlayer) player;
     }
 
